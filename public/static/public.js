@@ -78,6 +78,19 @@ function renderPublic(app) {
     <footer class="text-center text-blue-300 text-xs pb-6 relative z-10">
       <p class="mb-1">${BRAND.address ? `<i class="fas fa-location-dot mr-1"></i>${esc(BRAND.address)}` : ''}${BRAND.address && BRAND.phone ? ' &nbsp;•&nbsp; ' : ''}${BRAND.phone ? `<i class="fas fa-phone mr-1"></i>${esc(BRAND.phone)}` : ''}${BRAND.email ? ` &nbsp;•&nbsp; <i class="fas fa-envelope mr-1"></i>${esc(BRAND.email)}` : ''}</p>
       ${(() => { const so = BRAND.social || {}; const links = [['facebook','fa-brands fa-facebook'],['instagram','fa-brands fa-instagram'],['youtube','fa-brands fa-youtube'],['telegram','fa-brands fa-telegram'],['whatsapp','fa-brands fa-whatsapp']].filter(([k]) => so[k]); return links.length ? `<p class="mb-1 flex justify-center gap-3 text-base">${links.map(([k,i]) => `<a href="${esc(k === 'whatsapp' && !/^https?:/.test(so[k]) ? 'https://wa.me/' + so[k].replace(/\D/g,'') : so[k])}" target="_blank" rel="noopener" class="hover:text-white" aria-label="${k}"><i class="${i}"></i></a>`).join('')}</p>` : ''; })()}
+      <nav class="mb-2 flex flex-wrap justify-center gap-x-3 gap-y-1" aria-label="Informations légales">
+        <a href="/mentions-legales" class="hover:text-white underline">Mentions légales</a>
+        <span aria-hidden="true">·</span>
+        <a href="/conditions" class="hover:text-white underline">Conditions d'utilisation</a>
+        <span aria-hidden="true">·</span>
+        <a href="/confidentialite" class="hover:text-white underline">Confidentialité</a>
+        <span aria-hidden="true">·</span>
+        <a href="/cookies" class="hover:text-white underline">Cookies</a>
+        <span aria-hidden="true">·</span>
+        <a href="/securite" class="hover:text-white underline">Sécurité</a>
+        <span aria-hidden="true">·</span>
+        <a href="/legal" class="hover:text-white underline">Tous les textes</a>
+      </nav>
       <p>© ${new Date().getFullYear()} ${esc(brandName())}${BRAND.website ? ` · <a href="${esc(BRAND.website)}" class="underline" target="_blank" rel="noopener">${esc(BRAND.website.replace(/^https?:\/\//,''))}</a>` : ''}</p>
     </footer>
   </div>`;
@@ -354,6 +367,10 @@ async function showSignupModal() {
         <p class="text-xs text-gray-400 mb-3"><i class="fas fa-shield-halved text-green-500 mr-1"></i>Ce code sécurisé vous a été communiqué par l'école (Telegram, email ou sur place). Laissez vide si vous ne l'avez pas encore — vous pourrez lier l'élève plus tard.</p>
       </div>
       <div id="su-error" class="text-red-600 text-sm mb-3 hidden"></div>
+      <label class="flex items-start gap-2 mb-3 text-xs text-gray-600 cursor-pointer">
+        <input id="su-terms" type="checkbox" class="mt-0.5 flex-shrink-0">
+        <span>J'accepte les <a href="/conditions" target="_blank" rel="noopener" class="text-blue-700 underline">conditions d'utilisation</a> et la <a href="/confidentialite" target="_blank" rel="noopener" class="text-blue-700 underline">politique de confidentialité</a>.</span>
+      </label>
       <button type="submit" class="${btnPrimary} w-full"><i class="fas fa-user-plus mr-1"></i> Créer mon compte</button>
     </form>
     <div id="google-auth-block" class="hidden">

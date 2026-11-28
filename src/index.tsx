@@ -45,6 +45,7 @@ import provisionRoutes from './routes/provision'
 import portalRoutes from './routes/portal'
 import inviteRoutes from './routes/invite'
 import pagesRoutes from './routes/pages'
+import legalRoutes from './routes/legal'
 
 // SÉCURITÉ : aucun secret dans le code. Tout vient des variables d'environnement
 // (.dev.vars en local, secrets Cloudflare en production). Voir .dev.vars.example.
@@ -184,6 +185,8 @@ app.route('/', editionsRoutes)
 app.route('/', provisionRoutes)
 app.route('/', portalRoutes)
 app.route('/', inviteRoutes)
+// F80 : pages juridiques publiques (consultables AVANT toute acceptation)
+app.route('/', legalRoutes)
 app.route('/', pagesRoutes)
 
 export default app

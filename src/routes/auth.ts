@@ -10,7 +10,17 @@ import { sb } from '../lib/supabase'
 import { cfg } from '../lib/tenant'
 import { recordDirectoryEntry } from '../lib/portal'
 import { clientIp, publicOrigin } from '../lib/utils'
+import { LEGAL_VERSION } from '../lib/legal'
 import type { Bindings } from '../types/bindings'
+
+// F80 : l'acceptation des textes juridiques est une condition de création du compte.
+// On ne l'exige PAS rétroactivement des comptes existants (cela bloquerait un accès en
+// cours d'année sans base légale pour le faire) : ils la verront à leur prochaine action
+// explicite. Pour un NOUVEAU compte, en revanche, elle est requise — c'est la seule façon
+// de rendre les conditions opposables.
+const CONSENT_ERROR = "Veuillez accepter les conditions d'utilisation et la politique de confidentialité pour créer votre compte."
+const consentGiven = (v: any) => v === true || v === 'true' || v === 'on' || v === 1 || v === '1'
+const consentFields = () => ({ terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() })
 
 const app = new Hono<{ Bindings: Bindings }>()
 
@@ -216,6 +226,8 @@ app.get('/api/auth/google/callback', async (c) => {
 app.post('/api/auth/signup', async (c) => {
   const b = await c.req.json()
   if (!b.email || !b.password || !b.name) return c.json({ error: 'Champs requis manquants' }, 400)
+  // F80 : sans acceptation explicite, les conditions ne sont pas opposables.
+  if (!consentGiven(b.terms_accepted)) return c.json({ error: CONSENT_ERROR, code: 'consent_required' }, 400)
   const exists = await sb(c.env, `user_accounts?email=eq.${encodeURIComponent(b.email)}&select=id`)
   if (exists.data?.length) return c.json({ error: 'Cet email est déjà utilisé' }, 409)
   // SÉCURITÉ : le rôle admin ne peut PAS être créé via l'inscription publique (uniquement par un admin : POST /api/admin/users)
@@ -254,13 +266,22 @@ app.post('/api/auth/signup', async (c) => {
     // Enseignant : compte en attente de validation par l'admin (accès aux données élèves)
     role, status: role === 'teacher' ? 'inactive' : 'active', phone: b.phone || null,
     linked_student_id: linkedId,
-    linked_student_ids: linkedId ? [linkedId] : []
+    linked_student_ids: linkedId ? [linkedId] : [],
+    // F80 : preuve d'acceptation (version + horodatage serveur)
+    ...consentFields()
   }
   if (linkedTeacherId) payload.linked_teacher_id = linkedTeacherId
   let r = await sb(c.env, 'user_accounts', { method: 'POST', body: JSON.stringify(payload) })
   // Repli si la colonne linked_teacher_id n'existe pas encore (migration 0003 non appliquée)
   if (!r.ok && linkedTeacherId) {
     delete payload.linked_teacher_id
+    r = await sb(c.env, 'user_accounts', { method: 'POST', body: JSON.stringify(payload) })
+  }
+  // Repli si la migration 0024 (consentement) n'est pas encore appliquée : on ne bloque
+  // JAMAIS une inscription à cause d'une colonne absente — la preuve reste dans l'audit.
+  if (!r.ok && payload.terms_version) {
+    delete payload.terms_version
+    delete payload.terms_accepted_at
     r = await sb(c.env, 'user_accounts', { method: 'POST', body: JSON.stringify(payload) })
   }
   if (!r.ok) return c.json({ error: 'Erreur création compte', detail: r.data }, 500)
