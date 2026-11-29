@@ -24,11 +24,18 @@ import { escapeHtml } from './utils'
 export const LEGAL_VERSION = '2026-11-28'
 export const LEGAL_EFFECTIVE_DATE = '28 novembre 2026'
 
+/** Régime d'édition retenu. Non commercial : PERSONNE PHYSIQUE ou ASSOCIATION.
+ *  Aucun numéro RNE, aucun capital social, aucun matricule fiscal n'est donc publié —
+ *  et il ne faut surtout pas en inventer un : afficher un faux numéro d'immatriculation
+ *  serait une fausse déclaration, plus grave que de n'en afficher aucun. */
+export type LegalStatus = 'personal' | 'association'
+
 export type EditorCtx = {
-  name: string; entity: string; legalForm: string; capital: string; rne: string;
-  mf: string; address: string; email: string; phone: string; website: string;
-  publisher: string; country: string; hostName: string; hostAddress: string;
-  dpo: string; dataRegion: string
+  name: string; entity: string; status: LegalStatus;
+  owner: string; assoc: string; receipt: string; address: string;
+  email: string; phone: string; website: string; publisher: string;
+  country: string; hostName: string; hostAddress: string; dpo: string;
+  dataRegion: string; editorBlock: string; commercial: boolean
 }
 
 const val = (v: any) => String(v ?? '').trim()
@@ -37,22 +44,47 @@ const orTodo = (v: string, fallback = 'à compléter') => (v ? escapeHtml(v) : `
 /** Coordonnées de l'éditeur, tirées de la configuration d'environnement puis du défaut. */
 export function editorCtx(env: Bindings & Record<string, any>, brand?: any): EditorCtx {
   const name = val(env.LEGAL_ENTITY) || val(brand?.name) || 'Rahma Academy'
+  const status: LegalStatus = val(env.LEGAL_STATUS).toLowerCase() === 'association' ? 'association' : 'personal'
+  const owner = val(env.LEGAL_OWNER)
+  const assoc = val(env.LEGAL_ASSOC) || name
+  const receipt = val(env.LEGAL_RECEIPT)
+  const address = val(env.LEGAL_ADDRESS) || val(brand?.address)
+  const email = val(env.LEGAL_EMAIL) || val(brand?.email) || 'contact@rahma-academy.tn'
+  const phone = val(env.LEGAL_PHONE) || val(brand?.phone)
+  const publisher = val(env.LEGAL_PUBLISHER) || (status === 'association' ? '' : owner)
+  const website = val(env.LEGAL_WEBSITE) || 'https://rahma-academy.pages.dev'
+  const country = val(env.LEGAL_COUNTRY) || 'Tunisie'
+
+  // Bloc d'identification montré dans les mentions légales — construit ici pour que le
+  // régime « personne physique » et le régime « association » soient rendus correctement
+  // sans que le contenu des documents ait à connaître cette distinction.
+  const common = `<li><b>Adresse :</b> ${orTodo(address, 'adresse de contact à compléter')}</li>
+  <li><b>Courriel :</b> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></li>
+  <li><b>Téléphone :</b> ${orTodo(phone, 'facultatif — non communiqué')}</li>
+  <li><b>Site :</b> <a href="${escapeHtml(website)}" rel="noopener">${escapeHtml(website)}</a></li>
+  <li><b>Directeur de la publication :</b> ${orTodo(publisher, 'à compléter')}</li>`
+
+  const editorBlock = status === 'association'
+    ? `<ul>
+  <li><b>Éditeur :</b> ${escapeHtml(assoc)} — association</li>
+  <li><b>Forme juridique :</b> association déclarée (décret-loi n° 2011-88 du 24 septembre 2011 relatif aux associations)</li>
+  <li><b>Récépissé de déclaration :</b> ${orTodo(receipt, 'n° de récépissé à compléter')}</li>
+  ${common}
+</ul>
+<p class="note">L'association édite cette plateforme <b>à but non lucratif</b> : le service est fourni gratuitement aux établissements, sans contrepartie commerciale, sans publicité et sans revente de données. Il ne s'agit donc pas d'une offre de commerce électronique : les informations ci-dessus sont publiées volontairement, par souci de transparence.</p>`
+    : `<ul>
+  <li><b>Éditeur :</b> ${orTodo(owner, 'nom et prénom de l’éditeur à compléter')}, personne physique</li>
+  <li><b>Qualité :</b> édition à titre personnel, <b>non commerciale</b> et non professionnelle</li>
+  ${common}
+</ul>
+<p class="note">Cette plateforme est éditée par une <b>personne physique, à titre personnel</b>. Elle n'est ni une société, ni un établissement de commerce électronique : le service est fourni <b>gratuitement</b>, sans publicité, sans abonnement et sans revente de données. En conséquence, aucun numéro de registre national des entreprises, aucun capital social et aucun matricule fiscal ne sont publiés : ils n'existent pas pour cette activité. Les informations d'identification ci-dessus sont communiquées volontairement, par souci de transparence et pour permettre l'exercice des droits prévus par la <a href="/confidentialite">politique de confidentialité</a>.</p>`
+
   return {
-    name,
-    entity: name,
-    legalForm: val(env.LEGAL_FORM),
-    capital: val(env.LEGAL_CAPITAL),
-    rne: val(env.LEGAL_RNE),
-    mf: val(env.LEGAL_MF),
-    address: val(env.LEGAL_ADDRESS) || val(brand?.address),
-    email: val(env.LEGAL_EMAIL) || val(brand?.email) || 'contact@rahma-academy.tn',
-    phone: val(env.LEGAL_PHONE) || val(brand?.phone),
-    website: val(env.LEGAL_WEBSITE) || 'https://rahma-academy.pages.dev',
-    publisher: val(env.LEGAL_PUBLISHER),
-    country: val(env.LEGAL_COUNTRY) || 'Tunisie',
+    name, entity: name, status, owner, assoc, receipt, address, email, phone,
+    website, publisher, country, editorBlock, commercial: false,
     hostName: 'Cloudflare, Inc.',
     hostAddress: '101 Townsend Street, San Francisco, CA 94107, États-Unis',
-    dpo: val(env.LEGAL_DPO) || val(env.LEGAL_EMAIL) || 'dpo@rahma-academy.tn',
+    dpo: val(env.LEGAL_DPO) || email,
     dataRegion: val(env.SUPABASE_REGION) || 'Union européenne (Francfort)'
   }
 }
@@ -61,15 +93,15 @@ export function editorCtx(env: Bindings & Record<string, any>, brand?: any): Edi
 function interpolate(html: string, ctx: EditorCtx): string {
   const map: Record<string, string> = {
     '@@ENTITY@@': escapeHtml(ctx.entity),
-    '@@LEGAL_FORM@@': orTodo(ctx.legalForm, 'forme juridique à compléter'),
-    '@@CAPITAL@@': orTodo(ctx.capital, 'capital social à compléter'),
-    '@@RNE@@': orTodo(ctx.rne, 'n° RNE à compléter'),
-    '@@MF@@': orTodo(ctx.mf, 'matricule fiscal à compléter'),
-    '@@ADDRESS@@': orTodo(ctx.address, 'siège social à compléter'),
+    '@@EDITOR_BLOCK@@': ctx.editorBlock,
+    '@@OWNER@@': orTodo(ctx.owner, 'nom et prénom à compléter'),
+    '@@ASSOC@@': escapeHtml(ctx.assoc),
+    '@@RECEIPT@@': orTodo(ctx.receipt, 'n° de récépissé à compléter'),
+    '@@ADDRESS@@': orTodo(ctx.address, 'adresse de contact à compléter'),
     '@@EMAIL@@': escapeHtml(ctx.email),
-    '@@PHONE@@': orTodo(ctx.phone, 'téléphone à compléter'),
+    '@@PHONE@@': orTodo(ctx.phone, 'facultatif — non communiqué'),
     '@@WEBSITE@@': escapeHtml(ctx.website),
-    '@@PUBLISHER@@': orTodo(ctx.publisher, 'directeur de la publication à compléter'),
+    '@@PUBLISHER@@': orTodo(ctx.publisher, 'à compléter'),
     '@@COUNTRY@@': escapeHtml(ctx.country),
     '@@HOST@@': escapeHtml(ctx.hostName),
     '@@HOST_ADDRESS@@': escapeHtml(ctx.hostAddress),
@@ -102,18 +134,7 @@ const mentionsLegales: LegalDoc = {
       id: 'editeur',
       title: '1. Éditeur de la plateforme',
       html: `<p>La plateforme <b>@@ENTITY@@</b> (ci-après « la Plateforme »), service de gestion scolaire en ligne, est éditée par :</p>
-<ul>
-  <li><b>Dénomination :</b> @@ENTITY@@</li>
-  <li><b>Forme juridique :</b> @@LEGAL_FORM@@</li>
-  <li><b>Capital social :</b> @@CAPITAL@@</li>
-  <li><b>Registre national des entreprises (RNE) :</b> @@RNE@@</li>
-  <li><b>Matricule fiscal :</b> @@MF@@</li>
-  <li><b>Siège social :</b> @@ADDRESS@@, @@COUNTRY@@</li>
-  <li><b>Courriel :</b> <a href="mailto:@@EMAIL@@">@@EMAIL@@</a> — <b>Téléphone :</b> @@PHONE@@</li>
-  <li><b>Site :</b> <a href="@@WEBSITE@@" rel="noopener">@@WEBSITE@@</a></li>
-  <li><b>Directeur de la publication :</b> @@PUBLISHER@@</li>
-</ul>
-<p class="note">Les mentions RNE, matricule fiscal et capital social sont publiées telles que déclarées par l'éditeur, conformément à la loi n° 2000-83 du 9 août 2000 relative aux échanges électroniques et au commerce électronique.</p>`
+@@EDITOR_BLOCK@@`
     },
     {
       id: 'hebergeur',

@@ -11,7 +11,7 @@ import { Hono } from 'hono'
 import { getBrand } from '../lib/brand'
 import { resolveTenant, tenantCtx } from '../lib/tenant'
 import { escapeHtml } from '../lib/utils'
-import { LEGAL_DOCS, LEGAL_EFFECTIVE_DATE, LEGAL_VERSION, editorCtx, interpolate, renderDoc } from '../lib/legal'
+import { LEGAL_DOCS, LEGAL_EFFECTIVE_DATE, LEGAL_VERSION, editorCtx, renderDoc } from '../lib/legal'
 import type { LegalDoc } from '../lib/legal'
 import { LEGAL_DOCS_EXTRA } from '../lib/legal-docs'
 import type { Bindings } from '../types/bindings'
@@ -122,7 +122,8 @@ async function page(c: any, slug: string | null) {
     }
     const doc = bySlug(slug)
     if (!doc) return c.notFound()
-    const r = renderDoc(doc, editorCtx(c.env as any, B))
+    const ctx = editorCtx(c.env as any, B)
+    const r = renderDoc(doc, ctx)
     const toc = doc.sections.map(s => `<li><a href="#${s.id}">${escapeHtml(s.title)}</a></li>`).join('')
     return c.html(shell({
       brand: B, title: r.title, activeSlug: slug,
@@ -130,7 +131,7 @@ async function page(c: any, slug: string | null) {
 ${doc.titleAr ? `<p class="text-base text-slate-400" dir="rtl" lang="ar">${escapeHtml(doc.titleAr)}</p>` : ''}
 <p class="text-sm text-slate-500 mt-1 mb-4">${escapeHtml(doc.summary)}</p>
 <div class="lg:flex lg:gap-6">
-  <div class="legal-prose flex-1 min-w-0">${interpolate(r.html, editorCtx(c.env as any, B))}</div>
+  <div class="legal-prose flex-1 min-w-0">${r.html}</div>
   <aside class="hidden lg:block w-52 flex-shrink-0 border-l border-slate-100 pl-4">
     <p class="nav-label">Sommaire</p>
     <ul class="text-[11px] space-y-1 text-slate-500 list-none pl-0">${toc}</ul>

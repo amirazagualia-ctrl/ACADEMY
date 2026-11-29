@@ -321,75 +321,72 @@ const sousTraitance: LegalDoc = {
 // ============================================================================
 const cgv: LegalDoc = {
   slug: 'cgv',
-  title: 'Conditions générales de vente — établissements',
-  summary: "Contrat de service entre Rahma Academy et l'établissement : durée, prix, disponibilité, réversibilité.",
+  title: 'Conditions de mise à disposition — établissements',
+  summary: "Conditions dans lesquelles l'éditeur met gratuitement la plateforme à disposition d'un établissement.",
   audience: 'etablissements',
   sections: [
     {
-      id: 'champ',
-      title: '1. Champ d’application',
-      html: `<p>Les présentes conditions régissent la fourniture du service de gestion scolaire par <b>@@ENTITY@@</b> à un <b>établissement scolaire</b> (ci-après « le Client »). Elles prévalent sur tout document du Client, sauf accord écrit contraire signé par les deux parties.</p>
-<p>Elles s'appliquent quel que soit le mode d'accès retenu : abonnement, période d'essai ou mise à disposition gratuite. Dans ce dernier cas, les clauses de prix sont sans objet, les autres demeurent.</p>`
+      id: 'gratuite',
+      title: '1. Une mise à disposition gratuite',
+      html: `<p>La plateforme est mise à disposition des établissements scolaires <b>à titre gratuit</b> par <b>@@ENTITY@@</b>, dans un cadre non commercial.</p>
+<p class="note"><b>Il n'y a donc ni prix, ni abonnement, ni facturation, ni taxe.</b> Les présentes conditions organisent uniquement les responsabilités réciproques liées à l'usage du service : elles ne constituent pas un contrat de vente.</p>
+<p>Si l'éditeur devait un jour proposer une offre payante, elle ferait l'objet de conditions distinctes, soumises à l'acceptation préalable de l'établissement. Aucune somme ne peut être réclamée pour la période d'usage gratuit déjà écoulée.</p>`
     },
     {
       id: 'service',
-      title: '2. Description du service',
-      html: `<p>Le service comprend : la mise à disposition de la plateforme pour un établissement, une base de données isolée, la gestion des comptes et des rôles, la tenue des dossiers élèves, des notes, des bulletins, des frais et des documents, ainsi que le support décrit à l'article 6.</p>
-<p>Le service est fourni « en l'état », évolutif : l'éditeur peut en modifier les fonctionnalités, sous réserve de ne pas supprimer une fonction essentielle sans préavis de trente (30) jours et d'en informer le Client.</p>`
+      title: '2. Objet du service',
+      html: `<p>Le service comprend : la mise à disposition de la plateforme pour un établissement, une base de données isolée, la gestion des comptes et des rôles, la tenue des dossiers élèves, des notes, des bulletins, des frais et des documents.</p>
+<p>Le service est fourni « en l'état » et évolue : l'éditeur peut en modifier les fonctionnalités, sous réserve de ne pas supprimer une fonction essentielle sans préavis de trente (30) jours et d'en informer l'établissement.</p>`
     },
     {
       id: 'duree',
-      title: '3. Durée, prix et facturation',
+      title: '3. Durée et ouverture du service',
       html: `<ul>
-  <li><b>Durée :</b> l'abonnement est conclu pour la période indiquée au devis ou au bon de commande, renouvelable par accord exprès. À défaut de terme, il est mensuel et résiliable avec un préavis de trente (30) jours.</li>
-  <li><b>Prix :</b> celui du devis accepté. Les tarifs peuvent évoluer ; une hausse est notifiée soixante (60) jours avant application et le Client peut résilier sans frais avant cette échéance.</li>
-  <li><b>Paiement :</b> à réception de facture, sauf délai convenu. Tout retard entraîne une suspension possible après mise en demeure restée sans effet pendant quinze (15) jours.</li>
-  <li><b>Taxes :</b> les prix s'entendent hors taxes ; la TVA et les taxes applicables sont ajoutées au taux en vigueur.</li>
-</ul>`
+  <li><b>Ouverture :</b> sur simple demande de l'établissement, après vérification de son existence et désignation d'un administrateur.</li>
+  <li><b>Durée :</b> sans terme, pour la durée de l'année scolaire en cours et au-delà tant que les deux parties le souhaitent.</li>
+  <li><b>Fin :</b> à tout moment, par l'une ou l'autre partie, par simple notification écrite, sans préavis ni indemnité.</li>
+</ul>
+<p>La gratuité n'emporte aucune obligation de maintien du service : l'éditeur peut y mettre fin, en respectant les obligations de l'article 6 (réversibilité et sort des données).</p>`
     },
     {
       id: 'obligations',
       title: '4. Obligations respectives',
-      html: `<p><b>De l'éditeur :</b> fournir le service avec diligence, assurer la sécurité des données, respecter l'annexe de <a href="/sous-traitance">sous-traitance</a>, informer des incidents, garantir la réversibilité.</p>
-<p><b>Du Client :</b> désigner un administrateur, gérer les habilitations de son personnel, ne saisir que des données pertinentes, disposer d'une base légale pour ses traitements, informer les familles, et respecter les présentes conditions.</p>
-<p>Le Client reste seul responsable du contenu pédagogique et des décisions scolaires prises au moyen de la plateforme.</p>`
+      html: `<p><b>De l'éditeur :</b> fournir le service avec diligence, assurer la sécurité des données, respecter l'annexe de <a href="/sous-traitance">sous-traitance</a>, informer des incidents, garantir la réversibilité des données.</p>
+<p><b>De l'établissement :</b> désigner un administrateur, gérer les habilitations de son personnel, ne saisir que des données pertinentes, disposer d'une base légale pour ses traitements, informer les familles, et respecter les présentes conditions.</p>
+<p>L'établissement reste seul responsable du contenu pédagogique et des décisions scolaires prises au moyen de la plateforme.</p>`
     },
     {
       id: 'disponibilite',
       title: '5. Disponibilité et maintenance',
-      html: `<p>L'éditeur vise une disponibilité de <b>99,5 %</b> hors maintenance planifiée. Les maintenances sont annoncées au moins quarante-huit (48) heures à l'avance, sauf urgence de sécurité. Les périodes de forte activité (saisie des notes, publication des bulletins) sont évitées dans la mesure du possible.</p>
-<p>Les indisponibilités imputables à l'hébergeur, à un opérateur de télécommunication, à un cas de force majeure ou à une attaque informatique d'ampleur exceptionnelle ne sont pas décomptées, sans préjudice de l'obligation d'information.</p>`
-    },
-    {
-      id: 'support',
-      title: '6. Support et assistance',
-      html: `<p>Le support est accessible par courriel à <a href="mailto:@@EMAIL@@">@@EMAIL@@</a>, du lundi au vendredi, hors jours fériés. Objectifs de réponse : <b>48 heures ouvrées</b> pour une question d'usage, <b>8 heures ouvrées</b> pour un blocage empêchant l'usage du service, <b>4 heures</b> pour un incident de sécurité.</p>
-<p>La formation initiale de l'administrateur et la documentation en ligne sont incluses. Une formation complémentaire peut faire l'objet d'un devis.</p>`
+      html: `<p>L'éditeur s'efforce d'assurer la continuité du service et d'effectuer les maintenances hors des périodes sensibles (saisie des notes, publication des bulletins).</p>
+<p>S'agissant d'un service gratuit, <b>aucun engagement de niveau de service (SLA) ni indemnité d'indisponibilité</b> n'est souscrit. Les interruptions imputables à l'hébergeur, à un opérateur de télécommunication, à un cas de force majeure ou à une attaque informatique d'ampleur exceptionnelle ne peuvent donner lieu à réclamation, sans préjudice de l'obligation d'information.</p>`
     },
     {
       id: 'reversibilite',
-      title: '7. Réversibilité et sort des données',
-      html: `<p>À tout moment, le Client peut exporter l'intégralité de ses données depuis la plateforme (élèves, notes, absences, frais, documents) dans des formats ouverts. En fin de contrat, cet export est fourni sur demande dans un délai de trente (30) jours.</p>
-<p>Passé un délai de <b>quatre-vingt-dix (90) jours</b> après la fin du contrat, les données sont définitivement supprimées, sauf obligation légale de conservation ou demande écrite de conservation prolongée de la part du Client. Un certificat de suppression peut être délivré.</p>`
+      title: '6. Réversibilité et sort des données',
+      html: `<p>À tout moment, l'établissement peut exporter l'intégralité de ses données (élèves, notes, absences, frais, documents) dans des formats ouverts. En cas de fin de service, cet export est fourni sur demande dans un délai de trente (30) jours.</p>
+<p>Passé un délai de <b>quatre-vingt-dix (90) jours</b> après la fin du service, les données sont définitivement supprimées, sauf obligation légale de conservation ou demande écrite de conservation prolongée. Un certificat de suppression peut être délivré.</p>
+<p class="warn">L'établissement est invité à conserver de son côté une copie de ses données : la gratuité du service ne dispense pas d'une sauvegarde propre.</p>`
     },
     {
       id: 'responsabilite',
-      title: '8. Responsabilité et garanties',
-      html: `<p>L'éditeur garantit que le service fonctionne conformément à sa documentation. Il ne garantit pas l'exactitude des données saisies par le Client ni l'adéquation du service à un besoin non expressément décrit.</p>
-<p>Sauf faute lourde, dol, atteinte à l'intégrité physique ou violation caractérisée de données personnelles, la responsabilité globale de l'éditeur au titre du contrat est plafonnée au montant des sommes effectivement versées par le Client au cours des <b>douze (12) mois</b> précédant le fait générateur.</p>
-<p>Le Client garantit l'éditeur contre toute réclamation d'un tiers résultant d'un usage de la plateforme contraire aux présentes conditions ou à la loi.</p>`
+      title: '7. Responsabilité',
+      html: `<p>L'éditeur met en œuvre les moyens nécessaires au bon fonctionnement du service, sans garantie de résultat. Il ne garantit ni l'exactitude des données saisies par l'établissement, ni l'adéquation du service à un besoin non expressément décrit.</p>
+<p>La responsabilité de l'éditeur ne peut être engagée qu'en cas de faute prouvée, et ne couvre pas les dommages indirects (perte d'exploitation, perte de chance, atteinte à l'image).</p>
+<p>Ces limitations ne s'appliquent pas en cas de faute lourde ou dolosive, d'atteinte à l'intégrité physique, ni en cas de manquement aux obligations de sécurité et de confidentialité prévues par la <a href="/sous-traitance">sous-traitance</a> et la <a href="/confidentialite">politique de confidentialité</a>, pour lesquelles la responsabilité de l'éditeur reste pleine et entière.</p>`
     },
     {
       id: 'resiliation',
-      title: '9. Résiliation',
-      html: `<p>En cas de manquement grave non réparé dans les trente (30) jours suivant une mise en demeure écrite, l'autre partie peut résilier le contrat de plein droit. La résiliation ouvre droit, pour le Client, à la restitution de la fraction d'abonnement payée d'avance au prorata de la période non courue, et à l'export de ses données.</p>
-<p>La résiliation ne fait pas obstacle aux obligations de confidentialité et de sécurité, qui survivent pendant la durée de conservation des données.</p>`
+      title: '8. Fin du service',
+      html: `<p>En cas de manquement grave aux présentes conditions, non réparé dans les trente (30) jours suivant une notification écrite, la partie lésée peut y mettre fin de plein droit.</p>
+<p>La fin du service ouvre droit, pour l'établissement, à l'export de ses données dans les conditions de l'article 6. Aucune somme n'étant versée, aucune restitution financière n'est due.</p>
+<p>Les obligations de confidentialité et de sécurité survivent à la fin du service pendant la durée de conservation des données.</p>`
     },
     {
       id: 'droit',
-      title: '10. Droit applicable',
+      title: '9. Droit applicable',
       html: `<p>Les présentes conditions sont soumises au <b>droit tunisien</b>. Les parties recherchent une solution amiable pendant trente (30) jours avant toute action. À défaut, compétence est attribuée aux tribunaux de Tunis.</p>
-<p>Lorsque le Client est établi dans l'Union européenne et que le traitement relève du RGPD, les dispositions impératives de son droit national qui lui sont plus favorables demeurent applicables.</p>`
+<p>Lorsque l'établissement est établi dans l'Union européenne et que le traitement relève du RGPD, les dispositions impératives de son droit national qui lui sont plus favorables demeurent applicables.</p>`
     }
   ]
 }

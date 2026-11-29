@@ -250,6 +250,10 @@ function showLoginModal() {
         <label class="${lblCls}">Matière enseignée</label>
         <input id="lg-subject" class="${inputCls}" placeholder="ex : Français, Mathématiques...">
       </div>
+      <label class="flex items-start gap-2 mb-2 text-xs text-gray-600 cursor-pointer">
+        <input id="lg-terms" type="checkbox" class="mt-0.5 flex-shrink-0">
+        <span>J'accepte les <a href="/conditions" target="_blank" rel="noopener" class="text-blue-700 underline">conditions d'utilisation</a> et la <a href="/confidentialite" target="_blank" rel="noopener" class="text-blue-700 underline">politique de confidentialité</a>.</span>
+      </label>
       <a href="/api/auth/google" data-google-start="lg" class="google-btn"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.5 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.7-2.1 15.6-5.7l-7.5-5.8c-2.1 1.4-4.8 2.3-8.1 2.3-6.3 0-11.6-4-13.5-9.7l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg> Continuer avec Google</a>
       <p class="text-[11px] text-gray-400 mt-2 text-center"><i class="fas fa-shield-halved text-green-500 mr-1"></i>Un nouveau compte créé via Google peut être <b>Parent</b>, <b>Élève</b> ou <b>Enseignant</b> ; choisissez votre rôle, puis liez votre enfant avec son code élève. Les comptes enseignants sont activés par l'administration.</p>
     </div>`);
@@ -267,6 +271,10 @@ function googleStartUrl(scope) {
   p.set('role', role);
   if (code && ['parent', 'student'].includes(role)) p.set('code', code.toUpperCase());
   if (subject && role === 'teacher') p.set('subject', subject);
+  // F80 : l'acceptation part avec la redirection ; le serveur la scelle dans le state signé
+  // et refuse la CRÉATION de compte si elle est absente.
+  const box = document.getElementById(su ? 'su-terms' : 'lg-terms');
+  if (box && box.checked) p.set('terms', '1');
   return '/api/auth/google?' + p.toString();
 }
 
@@ -393,12 +401,20 @@ async function doSignup(e) {
     errEl.classList.remove('hidden');
     return;
   }
+  // F80 : sans acceptation, les conditions ne sont pas opposables -> le serveur refuse aussi.
+  const termsBox = document.getElementById('su-terms');
+  if (!termsBox || !termsBox.checked) {
+    errEl.textContent = "Veuillez accepter les conditions d'utilisation et la politique de confidentialité.";
+    errEl.classList.remove('hidden');
+    return;
+  }
   try {
     const r = await api.post('/auth/signup', {
       name: formVal('su-name'), email: formVal('su-email'), phone: formVal('su-phone'),
       password: document.getElementById('su-password').value, role,
       student_code: code || null,
-      subject: role === 'teacher' ? subject : null
+      subject: role === 'teacher' ? subject : null,
+      terms_accepted: true
     });
     if (r.data.pending) { closeModal(); toast(r.data.message, 'info'); return; }
     App.user = r.data.user;

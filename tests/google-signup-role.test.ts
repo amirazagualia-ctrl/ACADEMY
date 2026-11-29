@@ -99,7 +99,10 @@ const env = (extra: Record<string, any> = {}) => ({ ...ENV, ...extra })
 
 /** Parcourt le départ OAuth → reçoit l'URL Google avec son state → rejoue le callback. */
 async function googleSignup(query: string, e = env()) {
-  const start = await app.request(`/api/auth/google${query}`, { redirect: 'manual' }, e)
+  // F80 : l'acceptation est désormais requise pour CRÉER un compte. Par défaut le parcours
+  // de test l'inclut ; les tests qui vérifient le refus passent explicitement terms=0.
+  const q = /(?:[?&])terms=/.test(query) ? query : `${query}${query.includes('?') ? '&' : '?'}terms=1`
+  const start = await app.request(`/api/auth/google${q}`, { redirect: 'manual' }, e)
   expect(start.status).toBe(302)
   const state = new URL(start.headers.get('Location')!).searchParams.get('state')!
   expect(state).toBeTruthy()

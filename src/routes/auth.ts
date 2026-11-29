@@ -100,7 +100,10 @@ app.get('/api/auth/google', async (c) => {
   const subject = String(c.req.query('subject') || '').trim().slice(0, 80)
   const retRaw = c.req.query('ret') || '/'
   const ret = retRaw.startsWith('/') && !retRaw.startsWith('//') ? retRaw : '/'
-  const state = await sign({ nonce, ret, role, code, subject, exp: Math.floor(Date.now() / 1000) + 600 }, cfg(c.env).jwt)
+  // F80 : l'acceptation est portée par le state signé. Elle est exigée à la CRÉATION ;
+  // pour un compte existant, elle est simplement enregistrée si elle manquait.
+  const terms = consentGiven(c.req.query('terms')) ? 1 : 0
+  const state = await sign({ nonce, ret, role, code, subject, terms, exp: Math.floor(Date.now() / 1000) + 600 }, cfg(c.env).jwt)
   const p = new URLSearchParams({
     client_id: c.env.GOOGLE_CLIENT_ID, redirect_uri: googleRedirectUri(c), response_type: 'code',
     scope: 'openid email profile', state, nonce, access_type: 'online', prompt: 'select_account'
@@ -141,13 +144,18 @@ app.get('/api/auth/google/callback', async (c) => {
   if (!u) { const byEmail = await sb(c.env, `user_accounts?email=ilike.${encodeURIComponent(email)}&select=*`); u = byEmail.data?.[0] || null }
   if (u) {
     if (u.status !== 'active') return fail(u.role === 'teacher' ? 'Compte enseignant en attente de validation par l\'administration' : 'Compte désactivé. Contactez l\'administration')
+    // F80 : un compte existant qui n'a jamais accepté les textes les voit enregistrés ici,
+    // s'il a coché la case. Aucune acceptation n'est présumée : sans case, rien n'est écrit.
+    const consentRow: any = (Number(st.terms) === 1 && !u.terms_accepted_at) ? consentFields() : {}
     if (googleCols) {
-      const patch: any = { last_login: new Date().toISOString() }
+      const patch: any = { last_login: new Date().toISOString(), ...consentRow }
       if (!u.google_id) patch.google_id = googleId
       if (!u.avatar_url && info.picture) patch.avatar_url = info.picture
       await sb(c.env, `user_accounts?id=eq.${u.id}`, { method: 'PATCH', body: JSON.stringify(patch) })
-    } else await sb(c.env, `user_accounts?id=eq.${u.id}`, { method: 'PATCH', body: JSON.stringify({ last_login: new Date().toISOString() }) })
+    } else await sb(c.env, `user_accounts?id=eq.${u.id}`, { method: 'PATCH', body: JSON.stringify({ last_login: new Date().toISOString(), ...consentRow }) })
   } else {
+    // F80 : création via Google = acceptation requise (portée par le state signé).
+    if (Number(st.terms) !== 1) return fail("Veuillez accepter les conditions d'utilisation et la politique de confidentialité pour créer votre compte")
     // F79 : nouveau compte. Le rôle vient du `state` SIGNÉ — jamais de la requête brute — et
     // « admin » est structurellement impossible (googleSignupRole n'ouvre que 3 valeurs).
     const role = googleSignupRole(st.role)
