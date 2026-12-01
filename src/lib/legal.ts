@@ -18,11 +18,16 @@
 // comme « à compléter ». Publier un faux numéro RNE serait une fausse déclaration.
 import type { Bindings } from '../types/bindings'
 import { escapeHtml } from './utils'
+// Les traductions arabes vivent dans leur propre fichier : elles ne font que du contenu et
+// n'importent de celui-ci que le TYPE LegalSection (effacé à la compilation, donc sans cycle).
+import { LEGAL_DOCS_AR } from './legal-ar'
 
 /** Version des textes. À INCRÉMENTER à chaque modification de fond : c'est la preuve
  *  d'acceptation qui est conservée avec le compte (colonnes terms_version / terms_accepted_at). */
 export const LEGAL_VERSION = '2026-11-28'
 export const LEGAL_EFFECTIVE_DATE = '28 novembre 2026'
+/** Même date, écrite en arabe : une même version ne doit pas porter deux dates différentes. */
+export const LEGAL_EFFECTIVE_DATE_AR = '28 نوفمبر 2026'
 
 /** Régime d'édition retenu. Non commercial : PERSONNE PHYSIQUE ou ASSOCIATION.
  *  Aucun numéro RNE, aucun capital social, aucun matricule fiscal n'est donc publié —
@@ -35,11 +40,24 @@ export type EditorCtx = {
   owner: string; assoc: string; receipt: string; address: string;
   email: string; phone: string; website: string; publisher: string;
   country: string; hostName: string; hostAddress: string; dpo: string;
-  dataRegion: string; editorBlock: string; commercial: boolean
+  dataRegion: string; editorBlock: string; editorBlockAr: string; commercial: boolean
 }
 
 const val = (v: any) => String(v ?? '').trim()
 const orTodo = (v: string, fallback = 'à compléter') => (v ? escapeHtml(v) : `<span class="todo">${fallback}</span>`)
+/** Variante arabe : même comportement, libellé de repli dans la langue du document. */
+const vOrTodo = (v: string, fallback: string) => orTodo(v, fallback)
+
+/** Libellés « à compléter » en arabe : une information manquante doit être signalée
+ *  dans la langue du document, pas laissée en français au milieu d'un texte arabe. */
+const AR = {
+  todo: 'غير مذكور بعد',
+  owner: 'الاسم واللقب غير مذكورين بعد',
+  receipt: 'رقم وصل التصريح غير مذكور',
+  address: 'عنوان الاتصال غير مذكور',
+  phone: 'اختياري — غير مذكور',
+  publisher: 'غير مذكور'
+}
 
 /** Coordonnées de l'éditeur, tirées de la configuration d'environnement puis du défaut. */
 export function editorCtx(env: Bindings & Record<string, any>, brand?: any): EditorCtx {
@@ -64,6 +82,15 @@ export function editorCtx(env: Bindings & Record<string, any>, brand?: any): Edi
   <li><b>Site :</b> <a href="${escapeHtml(website)}" rel="noopener">${escapeHtml(website)}</a></li>
   <li><b>Directeur de la publication :</b> ${orTodo(publisher, 'à compléter')}</li>`
 
+  // Même bloc en arabe. Les valeurs (adresse, courriel, site) sont des données, pas des
+  // traductions : elles ne sont pas traduites, seuls les libellés le sont.
+  const commonAr = `<li><b>العنوان:</b> ${vOrTodo(address, AR.address)}</li>
+  <li><b>البريد الإلكتروني:</b> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></li>
+  <li><b>الهاتف:</b> ${vOrTodo(phone, AR.phone)}</li>
+  <li><b>الموقع:</b> <a href="${escapeHtml(website)}" rel="noopener">${escapeHtml(website)}</a></li>
+  <li><b>مدير النشر:</b> ${vOrTodo(publisher, AR.publisher)}</li>`
+
+
   const editorBlock = status === 'association'
     ? `<ul>
   <li><b>Éditeur :</b> ${escapeHtml(assoc)} — association</li>
@@ -79,9 +106,24 @@ export function editorCtx(env: Bindings & Record<string, any>, brand?: any): Edi
 </ul>
 <p class="note">Cette plateforme est éditée par une <b>personne physique, à titre personnel</b>. Elle n'est ni une société, ni un établissement de commerce électronique : le service est fourni <b>gratuitement</b>, sans publicité, sans abonnement et sans revente de données. En conséquence, aucun numéro de registre national des entreprises, aucun capital social et aucun matricule fiscal ne sont publiés : ils n'existent pas pour cette activité. Les informations d'identification ci-dessus sont communiquées volontairement, par souci de transparence et pour permettre l'exercice des droits prévus par la <a href="/confidentialite">politique de confidentialité</a>.</p>`
 
+  const editorBlockAr = status === 'association'
+    ? `<ul>
+  <li><b>الناشر:</b> ${escapeHtml(assoc)} — جمعية</li>
+  <li><b>الشكل القانوني:</b> جمعية مصرَّح بها (المرسوم بقانون عدد 2011-88 المؤرخ في 24 سبتمبر 2011 المتعلق بالجمعيات)</li>
+  <li><b>وصل التصريح:</b> ${vOrTodo(receipt, AR.receipt)}</li>
+  ${commonAr}
+</ul>
+<p class="note">تنشر الجمعية هذه المنصة <b>بهدف غير ربحي</b>: تُقدَّم الخدمة مجانًا للمؤسسات التعليمية، دون مقابل تجاري ودون إشهار ودون بيع للبيانات. وبالتالي فهي ليست عرضًا من عروض التجارة الإلكترونية: إن المعلومات المذكورة أعلاه تُنشر طوعًا، حرصًا على الشفافية.</p>`
+    : `<ul>
+  <li><b>الناشر:</b> ${vOrTodo(owner, AR.owner)}، شخص طبيعي</li>
+  <li><b>الصفة:</b> نشر على أساس شخصي، <b>غير تجاري</b> وغير مهني</li>
+  ${commonAr}
+</ul>
+<p class="note">تُنشر هذه المنصة من قبل <b>شخص طبيعي، على أساس شخصي</b>. وهو ليس شركة ولا مؤسسة من مؤسسات التجارة الإلكترونية: تُقدَّم الخدمة <b>مجانًا</b>، دون إشهار ودون اشتراك ودون بيع للبيانات. وبناءً على ذلك، لا يُنشر أي رقم سجل وطني للمؤسسات ولا أي رأس مال اجتماعي ولا أي معرف جبائي: فهي غير موجودة في هذا النشاط. وإن معلومات التعريف المذكورة أعلاه تُقدَّم طوعًا، حرصًا على الشفافية ولتمكين ممارسة الحقوق المنصوص عليها في <a href="/ar/confidentialite">سياسة الخصوصية</a>.</p>`
+
   return {
     name, entity: name, status, owner, assoc, receipt, address, email, phone,
-    website, publisher, country, editorBlock, commercial: false,
+    website, publisher, country, editorBlock, editorBlockAr, commercial: false,
     hostName: 'Cloudflare, Inc.',
     hostAddress: '101 Townsend Street, San Francisco, CA 94107, États-Unis',
     dpo: val(env.LEGAL_DPO) || email,
@@ -89,26 +131,29 @@ export function editorCtx(env: Bindings & Record<string, any>, brand?: any): Edi
   }
 }
 
-/** Remplace les jetons @@X@@ par leur valeur échappée. Aucun HTML utilisateur n'entre ici. */
-function interpolate(html: string, ctx: EditorCtx): string {
+/** Remplace les jetons @@X@@ par leur valeur échappée. Aucun HTML utilisateur n'entre ici.
+ *  `lang='ar'` ne change QUE les libellés de repli et le bloc éditeur : une valeur absente
+ *  doit s'afficher en arabe au milieu d'un texte arabe, sinon la page redevient incohérente. */
+function interpolate(html: string, ctx: EditorCtx, lang: 'fr' | 'ar' = 'fr'): string {
+  const ar = lang === 'ar'
   const map: Record<string, string> = {
     '@@ENTITY@@': escapeHtml(ctx.entity),
-    '@@EDITOR_BLOCK@@': ctx.editorBlock,
-    '@@OWNER@@': orTodo(ctx.owner, 'nom et prénom à compléter'),
+    '@@EDITOR_BLOCK@@': ar ? ctx.editorBlockAr : ctx.editorBlock,
+    '@@OWNER@@': orTodo(ctx.owner, ar ? AR.owner : 'nom et prénom à compléter'),
     '@@ASSOC@@': escapeHtml(ctx.assoc),
-    '@@RECEIPT@@': orTodo(ctx.receipt, 'n° de récépissé à compléter'),
-    '@@ADDRESS@@': orTodo(ctx.address, 'adresse de contact à compléter'),
+    '@@RECEIPT@@': orTodo(ctx.receipt, ar ? AR.receipt : 'n° de récépissé à compléter'),
+    '@@ADDRESS@@': orTodo(ctx.address, ar ? AR.address : 'adresse de contact à compléter'),
     '@@EMAIL@@': escapeHtml(ctx.email),
-    '@@PHONE@@': orTodo(ctx.phone, 'facultatif — non communiqué'),
+    '@@PHONE@@': orTodo(ctx.phone, ar ? AR.phone : 'facultatif — non communiqué'),
     '@@WEBSITE@@': escapeHtml(ctx.website),
-    '@@PUBLISHER@@': orTodo(ctx.publisher, 'à compléter'),
-    '@@COUNTRY@@': escapeHtml(ctx.country),
+    '@@PUBLISHER@@': orTodo(ctx.publisher, ar ? AR.publisher : 'à compléter'),
+    '@@COUNTRY@@': escapeHtml(ar ? 'تونس' : ctx.country),
     '@@HOST@@': escapeHtml(ctx.hostName),
     '@@HOST_ADDRESS@@': escapeHtml(ctx.hostAddress),
     '@@DPO@@': escapeHtml(ctx.dpo),
     '@@REGION@@': escapeHtml(ctx.dataRegion),
     '@@VERSION@@': escapeHtml(LEGAL_VERSION),
-    '@@DATE@@': escapeHtml(LEGAL_EFFECTIVE_DATE)
+    '@@DATE@@': escapeHtml(ar ? LEGAL_EFFECTIVE_DATE_AR : LEGAL_EFFECTIVE_DATE)
   }
   return html.replace(/@@[A-Z_]+@@/g, (m) => map[m] ?? m)
 }
@@ -295,6 +340,30 @@ export function renderDoc(doc: LegalDoc, ctx: EditorCtx): { title: string; html:
     .map(s => `<section id="${s.id}" class="legal-section"><h2>${escapeHtml(s.title)}</h2>${interpolate(s.html, ctx)}</section>`)
     .join('\n')
   return { title: doc.title, html }
+}
+
+/** Rend la version arabe d'un document. Renvoie `null` si aucune traduction n'existe :
+ *  on n'affiche jamais une page arabe à moitié vide ni un repli silencieux en français,
+ *  car une clause tronquée serait inopposable. L'appelant décide alors de la réponse HTTP. */
+export function renderDocAr(doc: LegalDoc, ctx: EditorCtx): { title: string; summary: string; html: string; sections: LegalSection[] } | null {
+  const ar = LEGAL_DOCS_AR[doc.slug]
+  if (!ar || !ar.sections.length) return null
+  const html = ar.sections
+    .map(s => `<section id="${s.id}" class="legal-section"><h2>${escapeHtml(s.title)}</h2>${interpolate(s.html, ctx, 'ar')}</section>`)
+    .join('\n')
+  return { title: ar.title, summary: ar.summary, html, sections: ar.sections }
+}
+
+/** Sections arabes, dans le même ordre d'ancres que la version française. */
+export function sectionsAr(slug: string) {
+  return LEGAL_DOCS_AR[slug]?.sections ?? []
+}
+
+/** Titre arabe d'un document. Source unique de vérité : le fichier de traduction.
+ *  Le champ `titleAr` du document français ne couvre pas les huit documents — s'en servir
+ *  pour l'index produisait `undefined` sur les cinq non renseignés (page 500). */
+export function docTitleAr(slug: string): string | undefined {
+  return LEGAL_DOCS_AR[slug]?.title
 }
 
 export { interpolate }

@@ -17,8 +17,9 @@ vi.mock('../src/lib/supabase', () => ({
   getSettings: () => Promise.resolve({})
 }))
 
-import { LEGAL_DOCS, LEGAL_VERSION, editorCtx, renderDoc } from '../src/lib/legal'
+import { LEGAL_DOCS, LEGAL_VERSION, editorCtx, renderDoc, renderDocAr } from '../src/lib/legal'
 import { LEGAL_DOCS_EXTRA } from '../src/lib/legal-docs'
+import { LEGAL_DOCS_AR } from '../src/lib/legal-ar'
 import type { EditorCtx } from '../src/lib/legal'
 
 const ALL = [...LEGAL_DOCS, ...LEGAL_DOCS_EXTRA]
@@ -160,6 +161,102 @@ describe('F80 — cohérence du contenu juridique', () => {
     const html = renderDoc(ALL.find(d => d.slug === 'confidentialite')!, ctxOf()).html
     expect(html).toMatch(/30 jours/)
     expect(html).toMatch(/7 jours/)
+  })
+})
+
+// ============================================================================
+// F81 — version arabe
+// ----------------------------------------------------------------------------
+// Ces tests protègent une chose précise : qu'une traduction ne PUISSE PAS être
+// partielle sans que la suite échoue. Une page arabe à moitié traduite, ou dont le
+// contenu arabe diffère du français sur la substance, donnerait deux régimes
+// juridiques selon la langue — pire que pas de traduction du tout.
+// ============================================================================
+describe('F81 — traduction arabe', () => {
+  it('les huit documents juridiques ont une traduction arabe', () => {
+    for (const d of ALL) {
+      expect(LEGAL_DOCS_AR[d.slug], `${d.slug} : aucune traduction arabe`).toBeTruthy()
+      expect(LEGAL_DOCS_AR[d.slug].sections.length, `${d.slug} : sections arabes vides`).toBeGreaterThan(0)
+    }
+  })
+
+  it('le nombre de sections arabes égale le nombre de sections françaises', () => {
+    for (const d of ALL) {
+      const ar = LEGAL_DOCS_AR[d.slug]
+      expect(ar.sections.length, `${d.slug} : ${ar.sections.length} sections AR / ${d.sections.length} FR`).toBe(d.sections.length)
+    }
+  })
+
+  it('les ancres arabes sont identiques aux ancres françaises, dans le même ordre', () => {
+    for (const d of ALL) {
+      expect(LEGAL_DOCS_AR[d.slug].sections.map(s => s.id), `${d.slug} : ancres divergentes`)
+        .toEqual(d.sections.map(s => s.id))
+    }
+  })
+
+  it('le rendu arabe ne laisse aucun jeton non remplacé', () => {
+    const ctx = ctxOf()
+    for (const d of ALL) {
+      const html = renderDocAr(d, ctx)!.html
+      const leftover = html.match(/@@[A-Z_]+@@/g)
+      expect(leftover, `${d.slug} (ar) : jetons non remplacés ${leftover}`).toBeNull()
+    }
+  })
+
+  it('le texte arabe est réellement arabe, pas du français recopié', () => {
+    for (const d of ALL) {
+      const ar = LEGAL_DOCS_AR[d.slug]
+      expect(ar.title, `${d.slug} : titre arabe absent`).toMatch(/[\u0600-\u06FF]/)
+      for (const s of ar.sections) {
+        // Chaque titre de section doit contenir des caractères arabes : c'est le signe
+        // minimal qu'une section n'a pas été laissée en français par mégarde.
+        expect(s.title, `${d.slug} / ${s.id} : titre non arabe`).toMatch(/[\u0600-\u06FF]/)
+        expect(s.html.length, `${d.slug} / ${s.id} : corps arabe vide`).toBeGreaterThan(50)
+      }
+    }
+  })
+
+  it('les listes arabes sont équilibrées (ul/ol)', () => {
+    const ctx = ctxOf()
+    for (const d of ALL) {
+      const html = renderDocAr(d, ctx)!.html
+      const open = (html.match(/<(ul|ol)\b/g) || []).length
+      const close = (html.match(/<\/(ul|ol)>/g) || []).length
+      expect(open, `${d.slug} (ar) : ${open} ouvertes / ${close} fermées`).toBe(close)
+    }
+  })
+
+  it('aucune revendication d’immatriculation d’entreprise en arabe non plus', () => {
+    const html = renderDocAr(ALL.find(d => d.slug === 'mentions-legales')!, ctxOf())!.html
+    // Le texte doit EXPLIQUER l'absence de ces numéros, jamais les afficher comme s'ils existaient.
+    expect(html).toMatch(/سجل وطني للمؤسسات/)
+    expect(html).not.toMatch(/<b>[^<]*سجل وطني للمؤسسات[^<]*<\/b>\s*:/)
+  })
+
+  it('la gratuité est affirmée en arabe, sans prix ni taxe', () => {
+    const html = renderDocAr(ALL.find(d => d.slug === 'cgv')!, ctxOf())!.html
+    expect(html).toMatch(/مجانًا/)
+    expect(html).not.toMatch(/\d+\s*(دينار|DT|TND)/)
+    expect(html).not.toMatch(/ر\.م\.أ|TVA/)
+  })
+
+  it('la date d’effet arabe correspond à la même version', () => {
+    const html = renderDocAr(ALL.find(d => d.slug === 'conditions')!, ctxOf())!.html
+    expect(html).toContain(LEGAL_VERSION)
+  })
+
+  it('une information manquante est signalée en arabe, jamais laissée en français', () => {
+    const ctx = ctxOf({ LEGAL_OWNER: '', LEGAL_ADDRESS: '', LEGAL_PHONE: '' })
+    const html = renderDocAr(ALL.find(d => d.slug === 'mentions-legales')!, ctx)!.html
+    expect(html).toMatch(/غير مذكور/)
+    // Le repli français ne doit pas apparaître au milieu des coordonnées arabes.
+    expect(html).not.toMatch(/adresse de contact à compléter/)
+    expect(html).not.toMatch(/facultatif — non communiqué/)
+  })
+
+  it('un document sans traduction renvoie null plutôt qu’un repli trompeur', () => {
+    const inconnu = { ...ALL[0], slug: 'document-inexistant' }
+    expect(renderDocAr(inconnu as any, ctxOf())).toBeNull()
   })
 })
 

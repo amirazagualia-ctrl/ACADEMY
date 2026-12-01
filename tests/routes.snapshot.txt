@@ -92,6 +92,15 @@ get /api/tenants/admin/list
 get /api/tenants/admin/requests
 get /api/tenants/check/:slug
 get /api/tenants/install.sql
+get /ar
+get /ar/cgv
+get /ar/charte-ia
+get /ar/conditions
+get /ar/confidentialite
+get /ar/cookies
+get /ar/mentions-legales
+get /ar/securite
+get /ar/sous-traitance
 get /cgv
 get /charte-ia
 get /conditions
