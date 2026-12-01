@@ -13,6 +13,10 @@ export type Bindings = {
   TWILIO_FROM?: string
   TELEGRAM_BOT_TOKEN?: string
   TELEGRAM_ADMIN_CHAT_ID?: string
+  WHATSAPP_TOKEN?: string
+  WHATSAPP_PHONE_ID?: string
+  WHATSAPP_VERIFY_TOKEN?: string
+  WHATSAPP_APP_SECRET?: string
   GOOGLE_CLIENT_ID?: string
   GOOGLE_CLIENT_SECRET?: string
   // Origine publique épinglée (ex. https://rahma-academy.pages.dev). Sans elle, l'origine est

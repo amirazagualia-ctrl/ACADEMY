@@ -27,6 +27,8 @@ const PUBLIC: Array<{ methods: string[]; re: RegExp; why: string }> = [
   { methods: ['POST'], re: /^\/api\/invite\/[A-Za-z0-9_-]{20,200}$/, why: 'invitation : acceptation par le porteur du lien (jeton = preuve, limité en débit)' },
   { methods: ['GET'], re: /^\/api\/tenants\/[a-z0-9][a-z0-9-]{1,30}$/, why: 'fiche publique d’un établissement (lecture seule)' },
   { methods: ['POST'], re: /^\/api\/telegram\/webhook$/, why: 'webhook Telegram (secret vérifié par Telegram)' },
+  { methods: ['GET'], re: /^\/api\/whatsapp\/webhook$/, why: 'webhook WhatsApp : vérification d’abonnement Meta (défi renvoyé si le jeton correspond)' },
+  { methods: ['POST'], re: /^\/api\/whatsapp\/webhook$/, why: 'webhook WhatsApp : messages entrants (signature HMAC de Meta vérifiée)' },
   { methods: ['POST'], re: /^\/api\/payments\/webhook$/, why: 'webhook de paiement (signature vérifiée par le prestataire)' }
 ]
 

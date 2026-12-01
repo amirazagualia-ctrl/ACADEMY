@@ -1580,6 +1580,9 @@ async function renderNotifsTab(el) {
     </div>`;
   let tg = { configured: false, linked: 0, bot: null };
   try { tg = (await api.get('/telegram/status')).data; } catch {}
+  // F83 : état WhatsApp. Aucun secret n'est renvoyé — seulement des indicateurs.
+  let wa = { configured: false, own: false, display_phone: null, phone_number_id: null, verify_token_set: false, app_secret_set: false, signature_verified: false, linked: 0 };
+  try { wa = (await api.get('/whatsapp/status')).data; } catch {}
   let chan = {};
   try { chan = (await db.list('settings', 'select=*&key=eq.telegram_channel'))[0]?.value || {}; } catch {}
   el.innerHTML = `
@@ -1612,6 +1615,55 @@ async function renderNotifsTab(el) {
       <p class="text-xs text-gray-500 mb-3">Le bot Telegram n'est pas encore configuré. Créez un bot gratuit via <b>@BotFather</b> sur Telegram, puis ajoutez le token dans les secrets (TELEGRAM_BOT_TOKEN).</p>
       <button onclick="setupTelegramWebhook()" class="${btnSecondary} text-xs"><i class="fas fa-plug mr-1"></i> Tester la configuration</button>
     `}
+  </div>
+  <div class="bg-white rounded-xl shadow p-5 max-w-xl mt-4">
+    <h3 class="font-bold text-gray-700 mb-2"><i class="fab fa-whatsapp text-green-600 mr-2"></i>WhatsApp Business — canal de l'établissement</h3>
+    ${wa.configured ? `
+      <div class="flex items-center gap-2 mb-3 flex-wrap">
+        <span class="px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700"><i class="fas fa-circle-check mr-1"></i>Canal actif${wa.display_phone ? ' : ' + esc(wa.display_phone) : ''}</span>
+        ${wa.verified_name ? `<span class="px-2 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">${esc(wa.verified_name)}</span>` : ''}
+        ${wa.own
+          ? '<span class="px-2 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">propre à l\'établissement</span>'
+          : '<span class="px-2 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800"><i class="fas fa-share-nodes mr-1"></i>canal partagé (variable d\'environnement)</span>'}
+      </div>
+      ${wa.signature_verified
+        ? '<p class="text-xs text-green-700 mb-3"><i class="fas fa-shield-halved mr-1"></i>Signature des messages entrants vérifiée (App Secret enregistré).</p>'
+        : '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded p-2 mb-3"><i class="fas fa-triangle-exclamation mr-1"></i><b>App Secret non renseigné</b> : les messages entrants ne peuvent pas être authentifiés. Renseignez-le ci-dessous (Meta → Paramètres de l\'application → De base → Clé secrète de l\'application).</p>'}
+    ` : `
+      <p class="text-xs text-gray-500 mb-3">Aucun canal WhatsApp n'est encore configuré pour cet établissement. Le service fonctionne sans : e-mail, SMS et Telegram restent actifs.</p>
+      <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3 text-xs text-blue-900 space-y-1">
+        <p class="font-bold"><i class="fas fa-list-ol mr-1"></i>Ce qu'il faut récupérer chez Meta (une seule fois)</p>
+        <p><b>1.</b> <b>Phone number ID</b> — Meta → WhatsApp → <i>API Setup</i> : une suite de chiffres, <b>pas</b> le numéro de téléphone.</p>
+        <p><b>2.</b> <b>Jeton d'accès permanent</b> — Meta → <i>Configuration du système</i> → utilisateur système → générer un jeton avec la permission <code>whatsapp_business_messaging</code>. Un jeton temporaire expire en 24 h : il ne convient pas.</p>
+        <p><b>3.</b> <b>App Secret</b> — Meta → Paramètres de l'application → <i>De base</i>. Il sert à vérifier la signature des messages entrants.</p>
+      </div>
+    `}
+    ${wa.configured && wa.phone_number_id ? `
+      <label class="${lblCls}">Envoyer un message de test à</label>
+      <div class="flex gap-2 mb-3">
+        <input id="wa-test-to" class="${inputCls} flex-1" placeholder="+216 52 517 581">
+        <button data-act="testWhatsApp" class="${btnSecondary} whitespace-nowrap" id="wa-test-btn"><i class="fas fa-paper-plane mr-1"></i> Tester</button>
+      </div>
+    ` : ''}
+    <details class="mt-2">
+      <summary class="cursor-pointer text-sm font-semibold text-blue-700"><i class="fas fa-gear mr-1"></i>${wa.configured ? 'Modifier les identifiants' : 'Saisir les identifiants'}</summary>
+      <div class="mt-3">
+        <label class="${lblCls}">Jeton d'accès permanent *</label>
+        <input id="wa-token" type="password" autocomplete="off" class="${inputCls} mb-2" placeholder="EAAG…">
+        <label class="${lblCls}">Phone number ID * <span class="text-gray-400 font-normal">(chiffres uniquement)</span></label>
+        <input id="wa-phone-id" class="${inputCls} mb-2" placeholder="123456789012345" value="${esc(wa.phone_number_id || '')}">
+        <label class="${lblCls}">WhatsApp Business Account ID <span class="text-gray-400 font-normal">(facultatif)</span></label>
+        <input id="wa-waba-id" class="${inputCls} mb-2" placeholder="123456789012345">
+        <label class="${lblCls}">App Secret <span class="text-gray-400 font-normal">(recommandé — vérifie la signature)</span></label>
+        <input id="wa-app-secret" type="password" autocomplete="off" class="${inputCls} mb-3" placeholder="${wa.app_secret_set ? 'déjà enregistré — laisser vide pour conserver' : 'abc123…'}">
+        <div class="flex gap-2 flex-wrap">
+          <button data-act="saveWhatsAppConfig" class="${btnPrimary}" id="wa-save-btn"><i class="fas fa-circle-check mr-1"></i> Vérifier &amp; enregistrer</button>
+          ${wa.own ? `<button data-act="deleteWhatsAppConfig" class="${btnSecondary} text-red-600" id="wa-del-btn"><i class="fas fa-trash mr-1"></i> Supprimer</button>` : ''}
+        </div>
+        <p class="text-[11px] text-gray-400 mt-2">Les identifiants sont vérifiés auprès de Meta <b>avant</b> d'être enregistrés, puis stockés chiffrés dans la base de cet établissement. Le jeton n'est jamais renvoyé au navigateur.</p>
+      </div>
+    </details>
+    <div id="wa-setup-result" class="hidden mt-3"></div>
   </div>
   <div class="bg-white rounded-xl shadow p-5 max-w-xl mt-4" id="health-block">
     <h3 class="font-bold text-gray-700 mb-1"><i class="fas fa-heart-pulse text-rose-500 mr-2"></i>Monitoring & alertes de panne</h3>
@@ -1740,6 +1792,67 @@ async function setupTelegramWebhook() {
     else toast(r.detail || r.error || 'Échec de configuration', 'error');
     render();
   } catch (e) { toast(e.response?.data?.error || 'Erreur', 'error'); }
+}
+
+// ================= F83 : canal WhatsApp de l'établissement =================
+// Ces trois actions sont appelées par `data-act` (delegation.js cherche la fonction
+// globale du même nom). On n'ajoute AUCUN attribut onclick : le cliquet F76 interdit
+// d'en introduire de nouveaux, et un nom d'action ne peut pas devenir du code.
+async function saveWhatsAppConfig(ev, el) {
+  const btn = document.getElementById('wa-save-btn');
+  const out = document.getElementById('wa-setup-result');
+  const token = (document.getElementById('wa-token')?.value || '').trim();
+  const phoneId = (document.getElementById('wa-phone-id')?.value || '').trim();
+  const wabaId = (document.getElementById('wa-waba-id')?.value || '').trim();
+  const appSecret = (document.getElementById('wa-app-secret')?.value || '').trim();
+  if (!token) return toast('Collez le jeton d’accès permanent fourni par Meta.', 'error');
+  if (!/^\d{6,}$/.test(phoneId)) return toast('Le Phone number ID est une suite de chiffres (Meta → WhatsApp → API Setup).', 'error');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Vérification auprès de Meta…'; }
+  try {
+    const r = (await api.post('/whatsapp/config', { token, phone_number_id: phoneId, waba_id: wabaId, app_secret: appSecret })).data;
+    if (out) {
+      out.classList.remove('hidden');
+      out.innerHTML = `
+        <div class="bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-900 space-y-2">
+          <p class="font-bold"><i class="fas fa-circle-check mr-1"></i>Identifiants vérifiés et enregistrés${r.display_phone ? ' — ' + esc(r.display_phone) : ''}</p>
+          <p><b>Dernière étape, chez Meta</b> — WhatsApp → Configuration → Webhook :</p>
+          <p>URL de rappel : <code class="bg-white px-1 rounded border">${esc(r.webhook_url || '')}</code></p>
+          <p>Jeton de vérification : <code class="bg-white px-1 rounded border">${esc(r.verify_token || '')}</code></p>
+          <p class="text-green-800">Abonnez-vous au champ <b>messages</b>, puis cliquez sur « Vérifier et enregistrer » chez Meta.</p>
+          ${r.signature_verified ? '' : '<p class="text-amber-800"><i class="fas fa-triangle-exclamation mr-1"></i>App Secret non renseigné : la signature des messages entrants ne sera pas vérifiée.</p>'}
+        </div>`;
+    }
+    toast('Configuration WhatsApp enregistrée', 'success');
+    render();
+  } catch (err) {
+    toast(err.response?.data?.error || 'Échec de la configuration', 'error');
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-circle-check mr-1"></i> Vérifier &amp; enregistrer'; }
+  }
+}
+
+async function deleteWhatsAppConfig(ev, el) {
+  if (!confirm('Supprimer la configuration WhatsApp de cet établissement ? Les notifications WhatsApp cesseront.')) return;
+  try {
+    await api.delete('/whatsapp/config');
+    toast('Configuration WhatsApp supprimée');
+    render();
+  } catch (err) { toast(err.response?.data?.error || 'Erreur', 'error'); }
+}
+
+async function testWhatsApp(ev, el) {
+  const btn = document.getElementById('wa-test-btn');
+  const to = (document.getElementById('wa-test-to')?.value || '').trim();
+  if (!to) return toast('Saisissez un numéro de destination.', 'error');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Envoi…'; }
+  try {
+    const r = (await api.post('/whatsapp/test', { to })).data;
+    if (r.ok) toast('Message envoyé — vérifiez le téléphone', 'success');
+    else toast(r.error || 'Échec de l’envoi', 'error');
+  } catch (err) {
+    toast(err.response?.data?.error || 'Échec de l’envoi', 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane mr-1"></i> Tester'; }
+  }
 }
 
 

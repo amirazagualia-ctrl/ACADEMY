@@ -27,6 +27,7 @@ import examsRoutes from './routes/exams'
 import schoolYearsRoutes from './routes/school-years'
 import feesRoutes from './routes/fees'
 import telegramRoutes from './routes/telegram'
+import whatsappRoutes from './routes/whatsapp'
 import observabilityRoutes from './routes/observability'
 import chatRoutes from './routes/chat'
 import homeworksRoutes from './routes/homeworks'
@@ -168,6 +169,7 @@ app.route('/', examsRoutes)
 app.route('/', schoolYearsRoutes)
 app.route('/', feesRoutes)
 app.route('/', telegramRoutes)
+app.route('/', whatsappRoutes)
 app.route('/', observabilityRoutes)
 app.route('/', chatRoutes)
 app.route('/', homeworksRoutes)

@@ -9,6 +9,7 @@ delete /api/evaluations/:id
 delete /api/homeworks/:id
 delete /api/telegram/bot
 delete /api/tenants/admin/:id
+delete /api/whatsapp/config
 get /
 get /aide
 get /api/admin/ai-wallets
@@ -93,6 +94,8 @@ get /api/tenants/admin/list
 get /api/tenants/admin/requests
 get /api/tenants/check/:slug
 get /api/tenants/install.sql
+get /api/whatsapp/status
+get /api/whatsapp/webhook
 get /ar
 get /ar/cgv
 get /ar/charte-ia
@@ -201,6 +204,9 @@ post /api/tenants/admin/directory/rebuild
 post /api/tenants/admin/invite
 post /api/tenants/test-db
 post /api/upload/:bucket
+post /api/whatsapp/config
+post /api/whatsapp/test
+post /api/whatsapp/webhook
 put /api/admin/brand
 put /api/admin/edition
 put /api/bank/:id
