@@ -45,7 +45,7 @@ export async function encryptSecret(env: Bindings, plain: string) {
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain))
   return `v1.${b64(iv)}.${b64(ct)}`
 }
-async function decryptSecret(env: Bindings, enc: string) {
+export async function decryptSecret(env: Bindings, enc: string) {
   const [v, iv, ct] = enc.split('.'); if (v !== 'v1') throw new Error('Format de clé inconnu')
   const key = await tenantAesKey(env)
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, key, unb64(ct))

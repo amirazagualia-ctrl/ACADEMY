@@ -5,22 +5,39 @@ import { audit, getUser } from '../lib/auth'
 import { getBrand } from '../lib/brand'
 import { adminTelegramChats, getTelegramChats, healthNotify, refreshAdminChatsCache } from '../lib/notify'
 import { getSettings, sb } from '../lib/supabase'
+import { botPublic, clearTenantBot, getTenantBot, newWebhookSecret, saveTenantBot, tgApi } from '../lib/telegram-bot'
+import { loadTenant, tenantCtx, tenantSlug } from '../lib/tenant'
 import { normPhone } from '../lib/utils'
 import type { Bindings } from '../types/bindings'
 
 const app = new Hono<{ Bindings: Bindings }>()
 
 // ---------- Telegram : webhook + configuration ----------
-// Webhook appelé par Telegram quand un parent écrit au bot
-app.post('/api/telegram/webhook', async (c) => {
-  if (!c.env.TELEGRAM_BOT_TOKEN) return c.json({ ok: true })
+// Webhook appelé par Telegram quand un parent écrit au bot.
+// F82 : avec un bot PAR établissement, Telegram appelle une URL par bot. L'établissement
+// est donc désigné par `?t=<slug>` et le contexte est ouvert ici : la route est publique,
+// aucun cookie ne peut le faire à notre place.
+async function handleWebhook(c: any) {
+  const bot = await getTenantBot(c.env)
+  if (!bot.token) return c.json({ ok: true })
+
+  // SECRET DE WEBHOOK. Sans ce contrôle, n'importe qui pourrait poster de fausses mises
+  // à jour et lier son propre compte au numéro de téléphone d'un parent — donc recevoir
+  // les alertes de ses enfants. Telegram renvoie le secret fourni à setWebhook.
+  if (bot.secret) {
+    const got = c.req.header('X-Telegram-Bot-Api-Secret-Token') || ''
+    if (got !== bot.secret) return c.json({ ok: false, error: 'secret invalide' }, 403)
+  }
+
   const update = await c.req.json().catch(() => ({}))
   const msg = update.message
   if (!msg?.chat?.id || !msg.text) return c.json({ ok: true })
   const chatId = String(msg.chat.id)
   const text = String(msg.text).trim()
-  const tgApi = `https://api.telegram.org/bot${c.env.TELEGRAM_BOT_TOKEN}/sendMessage`
-  const reply = (t: string) => fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: t, parse_mode: 'HTML' }) })
+  const reply = (t: string) => fetch(tgApi(bot.token, 'sendMessage'), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text: t, parse_mode: 'HTML' })
+  })
 
   // /start → message d'accueil
   if (text.startsWith('/start')) {
@@ -40,39 +57,121 @@ app.post('/api/telegram/webhook', async (c) => {
     await reply("❌ Aucun élève trouvé avec ce numéro. Vérifiez que c'est bien le numéro communiqué à l'école, ou contactez l'administration : +216 52 517 581")
     return c.json({ ok: true })
   }
-  // Enregistrer la liaison téléphone → chat Telegram
+  // Enregistrer la liaison téléphone → chat Telegram (dans la base DE CET établissement)
   const chats = await getTelegramChats(c.env)
   chats[phone] = chatId
   await sb(c.env, 'settings', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ key: 'telegram_chats', value: chats }) })
   const names = matches.map((s: any) => `${s.first_name} ${s.last_name}`).join(', ')
   await reply(`✅ <b>Liaison réussie !</b>\n\nVous recevrez désormais les notifications concernant : <b>${names}</b>\n\n(absences, retards, notes, rappels de frais)`)
   return c.json({ ok: true })
+}
+
+app.post('/api/telegram/webhook', async (c) => {
+  const slug = String(c.req.query('t') || '').trim().toLowerCase()
+  if (!/^[a-z0-9-]{2,31}$/.test(slug)) return handleWebhook(c)
+  // Slug inconnu : on répond 200 sans rien faire. Renvoyer 404 révélerait à un tiers
+  // quels établissements existent.
+  const t = await loadTenant(c.env, slug)
+  if (!t) return c.json({ ok: true })
+  if (tenantSlug() === t.slug) return handleWebhook(c)
+  return tenantCtx.run(t, async () => handleWebhook(c))
 })
 
 // Configurer le webhook Telegram (admin) : enregistre l'URL actuelle auprès de Telegram
 app.post('/api/telegram/setup', async (c) => {
   const user = await getUser(c)
   if (user?.role !== 'admin') return c.json({ error: 'Accès refusé' }, 403)
-  if (!c.env.TELEGRAM_BOT_TOKEN) return c.json({ error: "TELEGRAM_BOT_TOKEN non configuré. Ajoutez-le dans .dev.vars (local) ou les secrets (production)." }, 400)
+  const bot = await getTenantBot(c.env)
+  if (!bot.token) return c.json({ error: "Aucun bot Telegram configuré. Renseignez le jeton de votre bot dans Paramètres → Notifications (ou ajoutez TELEGRAM_BOT_TOKEN dans les secrets)." }, 400)
   const u = new URL(c.req.url)
   const origin = `https://${u.host}` // Telegram exige HTTPS (derrière proxy, le protocole détecté peut être http)
-  const res = await fetch(`https://api.telegram.org/bot${c.env.TELEGRAM_BOT_TOKEN}/setWebhook`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url: `${origin}/api/telegram/webhook` })
+  // F82 : URL propre à l'établissement. Un bot partagé garde l'URL sans paramètre.
+  const hook = bot.source === 'tenant' ? `${origin}/api/telegram/webhook?t=${tenantSlug()}` : `${origin}/api/telegram/webhook`
+  const payload: Record<string, any> = { url: hook }
+  // Le secret n'est posé que pour un bot d'établissement : il bloque l'injection de fausses
+  // mises à jour. On le CRÉE s'il n'existe pas encore et on le conserve pour les appels suivants.
+  let secret = bot.secret
+  if (bot.source === 'tenant') {
+    if (!secret) secret = newWebhookSecret()
+    payload.secret_token = secret
+  }
+  const res = await fetch(tgApi(bot.token, 'setWebhook'), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
   })
   const data: any = await res.json().catch(() => ({}))
-  const me = await fetch(`https://api.telegram.org/bot${c.env.TELEGRAM_BOT_TOKEN}/getMe`).then(r => r.json()).catch(() => ({} as any))
-  return c.json({ ok: data.ok === true, webhook: `${origin}/api/telegram/webhook`, bot: (me as any).result?.username || null, detail: data.description || null })
+  if (data.ok && bot.source === 'tenant' && secret !== bot.secret) {
+    // On ne réenregistre qu'après succès : un échec de setWebhook ne doit pas laisser un
+    // secret stocké que Telegram n'applique pas (le webhook refuserait alors tout).
+    await saveTenantBot(c.env, bot.token, bot.username, secret)
+  }
+  const me: any = await fetch(tgApi(bot.token, 'getMe')).then(r => r.json()).catch(() => ({} as any))
+  return c.json({ ok: data.ok === true, webhook: hook, bot: (me as any).result?.username || null, own: bot.source === 'tenant', detail: data.description || null })
 })
 
 // Statut Telegram : bot + nombre de parents liés
 app.get('/api/telegram/status', async (c) => {
   const user = await getUser(c)
   if (!user || !['admin', 'teacher'].includes(user.role)) return c.json({ error: 'Accès refusé' }, 403)
-  if (!c.env.TELEGRAM_BOT_TOKEN) return c.json({ configured: false, linked: 0, bot: null })
+  const bot = await getTenantBot(c.env)
+  if (!bot.token) return c.json({ ...botPublic(bot), linked: 0 })
   const chats = await getTelegramChats(c.env)
-  const me: any = await fetch(`https://api.telegram.org/bot${c.env.TELEGRAM_BOT_TOKEN}/getMe`).then(r => r.json()).catch(() => ({}))
-  return c.json({ configured: true, linked: Object.keys(chats).length, bot: me.result?.username || null })
+  const me: any = await fetch(tgApi(bot.token, 'getMe')).then(r => r.json()).catch(() => ({}))
+  return c.json({ ...botPublic(bot), linked: Object.keys(chats).length, bot_live: me.result?.username || bot.username || null })
+})
+
+// ---------- F82 : jeton du bot propre à l'établissement (admin) ----------
+// Le jeton est validé auprès de Telegram AVANT d'être stocké : enregistrer un jeton
+// invalide rendrait l'écran « configuré » alors qu'aucun message ne partirait.
+app.post('/api/telegram/bot', async (c) => {
+  const user = await getUser(c)
+  if (user?.role !== 'admin') return c.json({ error: 'Accès refusé' }, 403)
+  const b = await c.req.json().catch(() => ({}))
+  const token = String(b.token || '').trim()
+  if (!token) return c.json({ error: 'Jeton requis' }, 400)
+  // Forme attendue : <identifiant>:<secret>. Un jeton mal copié (espace, guillemets) est
+  // la cause la plus fréquente d'échec ; on refuse tôt avec un message actionnable.
+  if (!/^\d{6,}:[A-Za-z0-9_-]{30,}$/.test(token)) {
+    return c.json({ error: "Ce jeton n'a pas la forme attendue. Il ressemble à « 123456789:AAE… » — copiez-le tel quel depuis @BotFather, sans espace ni guillemets." }, 400)
+  }
+  const me: any = await fetch(tgApi(token, 'getMe')).then(r => r.json()).catch(() => ({}))
+  if (!me?.ok || !me.result?.username) {
+    return c.json({ error: `Telegram refuse ce jeton${me?.description ? ` (${me.description})` : ''}. Vérifiez qu'il n'a pas été révoqué dans @BotFather.` }, 400)
+  }
+  const secret = newWebhookSecret()
+  try {
+    await saveTenantBot(c.env, token, me.result.username, secret)
+  } catch (e: any) {
+    return c.json({ error: `Enregistrement impossible : ${e?.message || 'chiffrement indisponible'}. Vérifiez que TENANT_SECRET est défini.` }, 500)
+  }
+  await audit(c.env, c, user, 'update', 'settings', 'telegram_bot', null, { bot: me.result.username, own: true })
+  const u = new URL(c.req.url)
+  const hook = `https://${u.host}/api/telegram/webhook?t=${tenantSlug()}`
+  // On configure le webhook tout de suite : c'est l'étape que les administrateurs oublient,
+  // et un bot sans webhook reçoit les messages mais ne lie aucun parent.
+  const res = await fetch(tgApi(token, 'setWebhook'), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: hook, secret_token: secret })
+  })
+  const data: any = await res.json().catch(() => ({}))
+  return c.json({
+    ok: true, bot: me.result.username, own: true, webhook: hook, webhook_ok: data.ok === true,
+    webhook_detail: data.ok ? null : (data.description || 'échec de setWebhook — relancez « Vérifier » depuis l\'écran')
+  })
+})
+
+// Supprimer le bot de l'établissement : retour au bot global, s'il existe encore.
+app.delete('/api/telegram/bot', async (c) => {
+  const user = await getUser(c)
+  if (user?.role !== 'admin') return c.json({ error: 'Accès refusé' }, 403)
+  const before = await getTenantBot(c.env)
+  // On retire le webhook AVANT d'oublier le jeton : après suppression, nous n'aurions plus
+  // de quoi appeler deleteWebhook, et le bot continuerait de poster vers une URL inactive.
+  if (before.source === 'tenant' && before.token) {
+    await fetch(tgApi(before.token, 'deleteWebhook')).catch(() => {})
+  }
+  await clearTenantBot(c.env)
+  await audit(c.env, c, user, 'delete', 'settings', 'telegram_bot', { bot: before.username }, null)
+  return c.json({ ok: true, source: (await getTenantBot(c.env)).source })
 })
 
 // ---------- Canal d'annonces Telegram ----------
@@ -90,7 +189,8 @@ app.post('/api/admin/health/test-alert', async (c) => {
   if (!user || user.role !== 'admin') return c.json({ error: 'Accès refusé' }, 403)
   await refreshAdminChatsCache(c.env)
   const chats = await adminTelegramChats(c.env)
-  if (!c.env.TELEGRAM_BOT_TOKEN) return c.json({ ok: false, reason: 'TELEGRAM_BOT_TOKEN manquant' })
+  const bot = await getTenantBot(c.env)
+  if (!bot.token) return c.json({ ok: false, reason: 'Aucun bot Telegram configuré (ni jeton d’établissement, ni TELEGRAM_BOT_TOKEN)' })
   if (!chats.length) return c.json({ ok: false, reason: 'Aucun destinataire : liez le téléphone d\u2019un compte admin au bot Telegram, ou définissez TELEGRAM_ADMIN_CHAT_ID' })
   await healthNotify(c.env, `🔔 <b>${(await getBrand(c.env)).name} — test d\u2019alerte monitoring</b>\nCe compte recevra les alertes si la base de données devient inaccessible.`)
   return c.json({ ok: true, recipients: chats.length })
@@ -98,11 +198,12 @@ app.post('/api/admin/health/test-alert', async (c) => {
 app.post('/api/telegram/channel/verify', async (c) => {
   const user = await getUser(c)
   if (user?.role !== 'admin') return c.json({ error: 'Accès refusé' }, 403)
-  if (!c.env.TELEGRAM_BOT_TOKEN) return c.json({ error: 'Bot Telegram non configuré (TELEGRAM_BOT_TOKEN)' }, 400)
+  const bot = await getTenantBot(c.env)
+  if (!bot.token) return c.json({ error: 'Aucun bot Telegram configuré. Renseignez le jeton de votre bot dans Paramètres → Notifications.' }, 400)
   const b = await c.req.json()
   const target = normalizeChannel(b.channel)
   if (!target) return c.json({ error: 'Nom de canal vide' }, 400)
-  const api = `https://api.telegram.org/bot${c.env.TELEGRAM_BOT_TOKEN}`
+  const api = `https://api.telegram.org/bot${bot.token}`
   const me: any = await fetch(`${api}/getMe`).then(r => r.json()).catch(() => ({}))
   const botUser = me.result?.username || ''
   if (botUser && target.toLowerCase() === '@' + botUser.toLowerCase()) {
@@ -126,14 +227,15 @@ app.post('/api/telegram/channel/verify', async (c) => {
 app.post('/api/telegram/announce', async (c) => {
   const user = await getUser(c)
   if (!user || !['admin', 'teacher'].includes(user.role)) return c.json({ error: 'Accès refusé' }, 403)
-  if (!c.env.TELEGRAM_BOT_TOKEN) return c.json({ error: 'Bot Telegram non configuré (TELEGRAM_BOT_TOKEN)' }, 400)
+  const bot = await getTenantBot(c.env)
+  if (!bot.token) return c.json({ error: 'Aucun bot Telegram configuré. Renseignez le jeton de votre bot dans Paramètres → Notifications.' }, 400)
   const b = await c.req.json()
   if (!b.message) return c.json({ error: 'Message requis' }, 400)
   const chan = await getSettings(c.env, 'telegram_channel')
   const target = normalizeChannel(chan.chat_id || chan.username || '')
   if (!target) return c.json({ error: "Aucun canal configuré. Enregistrez le nom du canal dans Paramètres → Notifications → Canal d'annonces Telegram." }, 400)
   const text = `📢 <b>${b.title || 'Annonce'}</b>\n\n${b.message}\n\n— ${(await getBrand(c.env)).name}`
-  const res = await fetch(`https://api.telegram.org/bot${c.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+  const res = await fetch(`https://api.telegram.org/bot${bot.token}/sendMessage`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ chat_id: target, text, parse_mode: 'HTML' })
   })

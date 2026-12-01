@@ -4,6 +4,7 @@ import { BRAND_DEFAULTS, getBrand } from './brand'
 import { explainSendFailure } from './email-status'
 import { sb } from './supabase'
 import { TC } from './tenant'
+import { getTenantBot, tgApi } from './telegram-bot'
 import { escapeHtml, normPhone } from './utils'
 import type { Bindings } from '../types/bindings'
 
@@ -94,10 +95,12 @@ export async function refreshAdminChatsCache(env: Bindings) {
   } catch {}
 }
 export async function healthNotify(env: Bindings, text: string) {
-  if (!env.TELEGRAM_BOT_TOKEN) return
+  // F82 : le bot de l'établissement d'abord, le bot global en repli.
+  const bot = await getTenantBot(env)
+  if (!bot.token) return
   const chats = await adminTelegramChats(env)
   for (const chat_id of chats) {
-    await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    await fetch(tgApi(bot.token, 'sendMessage'), {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id, text, parse_mode: 'HTML' })
     }).catch(() => {})
   }
@@ -109,12 +112,15 @@ export async function getTelegramChats(env: Bindings): Promise<Record<string, st
 }
 
 export async function sendTelegram(env: Bindings, parentPhone: string, text: string) {
-  if (!env.TELEGRAM_BOT_TOKEN || !parentPhone) return { sent: false, reason: 'telegram_not_configured' }
+  // F82 : le jeton vient de l'établissement (base + secret chiffré), plus d'un secret global.
+  // Un établissement sans bot retombe sur TELEGRAM_BOT_TOKEN, sans régression.
+  const bot = await getTenantBot(env)
+  if (!bot.token || !parentPhone) return { sent: false, reason: 'telegram_not_configured' }
   const chats = await getTelegramChats(env)
   const chatId = chats[normPhone(parentPhone)]
   if (!chatId) return { sent: false, reason: 'parent_not_linked' }
   try {
-    const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    const res = await fetch(tgApi(bot.token, 'sendMessage'), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' })
     })

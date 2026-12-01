@@ -7,6 +7,7 @@ delete /api/curriculum/:table/:id
 delete /api/db/:table/:id
 delete /api/evaluations/:id
 delete /api/homeworks/:id
+delete /api/telegram/bot
 delete /api/tenants/admin/:id
 get /
 get /aide
@@ -190,6 +191,7 @@ post /api/school-years/rollover
 post /api/school-years/set-current
 post /api/situations/progress
 post /api/telegram/announce
+post /api/telegram/bot
 post /api/telegram/channel/verify
 post /api/telegram/setup
 post /api/telegram/webhook
