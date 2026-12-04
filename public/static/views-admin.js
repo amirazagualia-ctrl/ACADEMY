@@ -1818,6 +1818,49 @@ async function setupTelegramWebhook() {
   } catch (e) { toast(e.response?.data?.error || 'Erreur', 'error'); }
 }
 
+// ================= F82 : bot Telegram propre à l'établissement =================
+// Appelées par `data-act` (delegation.js cherche la fonction globale du même nom).
+// Aucun attribut onclick ajouté : le cliquet F76 interdit d'en introduire de nouveaux.
+async function saveTelegramBot(ev, el) {
+  const btn = document.getElementById('tg-bot-save');
+  const out = document.getElementById('tg-bot-result');
+  const token = (document.getElementById('tg-bot-token')?.value || '').trim();
+  if (!token) return toast('Collez le jeton fourni par @BotFather.', 'error');
+  if (!/^\d{6,}:[A-Za-z0-9_-]{30,}$/.test(token)) {
+    return toast('Ce jeton n’a pas la forme attendue (123456789:AAE…). Copiez-le tel quel, sans espace ni guillemets.', 'error');
+  }
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Vérification auprès de Telegram…'; }
+  try {
+    const r = (await api.post('/telegram/bot', { token })).data;
+    if (out) {
+      out.classList.remove('hidden');
+      out.innerHTML = `
+        <div class="bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-900 space-y-2">
+          <p class="font-bold"><i class="fas fa-circle-check mr-1"></i>Bot enregistré : @${esc(r.bot || '')}</p>
+          <p>Les parents de cet établissement se lient désormais à <b>ce</b> bot, et non plus à celui des autres écoles.</p>
+          ${r.webhook_ok
+            ? '<p><i class="fas fa-plug mr-1"></i>Webhook configuré automatiquement — rien d’autre à faire.</p>'
+            : `<p class="text-amber-800"><i class="fas fa-triangle-exclamation mr-1"></i>Webhook non configuré : ${esc(r.webhook_detail || 'échec inconnu')}. Cliquez sur « Reconfigurer le webhook » ci-dessus.</p>`}
+          <p>Lien à partager aux parents : <a href="https://t.me/${esc(r.bot || '')}" target="_blank" class="text-blue-700 font-semibold">t.me/${esc(r.bot || '')}</a></p>
+        </div>`;
+    }
+    toast('Bot Telegram de l’établissement enregistré', 'success');
+    render();
+  } catch (err) {
+    toast(err.response?.data?.error || 'Échec de l’enregistrement', 'error');
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-circle-check mr-1"></i> Vérifier &amp; enregistrer'; }
+  }
+}
+
+async function deleteTelegramBot(ev, el) {
+  if (!confirm('Retirer le bot Telegram de cet établissement ? Les parents liés à ce bot ne recevront plus de notifications Telegram.')) return;
+  try {
+    await api.delete('/telegram/bot');
+    toast('Bot retiré — retour au bot partagé');
+    render();
+  } catch (err) { toast(err.response?.data?.error || 'Erreur', 'error'); }
+}
+
 // ================= F83 : canal WhatsApp de l'établissement =================
 // Ces trois actions sont appelées par `data-act` (delegation.js cherche la fonction
 // globale du même nom). On n'ajoute AUCUN attribut onclick : le cliquet F76 interdit
