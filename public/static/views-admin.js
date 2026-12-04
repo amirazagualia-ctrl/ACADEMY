@@ -1601,10 +1601,14 @@ async function renderNotifsTab(el) {
   <div class="bg-white rounded-xl shadow p-5 max-w-xl mt-4">
     <h3 class="font-bold text-gray-700 mb-2"><i class="fab fa-telegram text-sky-500 mr-2"></i>Telegram — notifications gratuites</h3>
     ${tg.configured ? `
-      <div class="flex items-center gap-2 mb-3">
+      <div class="flex items-center gap-2 mb-3 flex-wrap">
         <span class="px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700"><i class="fas fa-circle-check mr-1"></i>Bot actif${tg.bot ? ' : @'+esc(tg.bot) : ''}</span>
         <span class="px-2 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700"><i class="fas fa-users mr-1"></i>${tg.linked} parent(s) lié(s)</span>
+        ${tg.own
+          ? '<span class="px-2 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">propre à l&rsquo;établissement</span>'
+          : '<span class="px-2 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800"><i class="fas fa-share-nodes mr-1"></i>bot partagé (variable d&rsquo;environnement)</span>'}
       </div>
+      ${tg.own ? '' : '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded p-2 mb-3"><i class="fas fa-triangle-exclamation mr-1"></i><b>Ce bot est commun à toute la plateforme.</b> Les parents de cet établissement sont liés au même bot que ceux des autres écoles. Saisissez ci-dessous le jeton d&rsquo;un bot dédié pour les isoler.</p>'}
       <ol class="text-xs text-gray-500 list-decimal ml-4 space-y-1 mb-3">
         <li>Partagez ce lien aux parents : <a href="https://t.me/${esc(tg.bot||'')}" target="_blank" class="text-blue-600 font-semibold">t.me/${esc(tg.bot||'')}</a></li>
         <li>Le parent appuie sur <b>Démarrer</b> puis envoie son <b>numéro de téléphone</b> (celui enregistré à l'école)</li>
@@ -1612,9 +1616,29 @@ async function renderNotifsTab(el) {
       </ol>
       <button onclick="setupTelegramWebhook()" class="${btnSecondary} text-xs"><i class="fas fa-rotate mr-1"></i> Reconfigurer le webhook</button>
     ` : `
-      <p class="text-xs text-gray-500 mb-3">Le bot Telegram n'est pas encore configuré. Créez un bot gratuit via <b>@BotFather</b> sur Telegram, puis ajoutez le token dans les secrets (TELEGRAM_BOT_TOKEN).</p>
+      <p class="text-xs text-gray-500 mb-3">Aucun bot Telegram pour cet établissement. La création est <b>gratuite</b> et prend deux minutes.</p>
+      <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3 text-xs text-blue-900 space-y-1">
+        <p class="font-bold"><i class="fas fa-list-ol mr-1"></i>Créer le bot de l&rsquo;établissement (une seule fois)</p>
+        <p><b>1.</b> Dans Telegram, ouvrez <b>@BotFather</b> (compte officiel, coche bleue) et envoyez <code>/newbot</code>.</p>
+        <p><b>2.</b> Choisissez un <b>nom affiché</b> (ex. « Rahma Academy ») puis un <b>identifiant</b> unique finissant par <code>bot</code> (ex. <code>RahmaAcademyTN_bot</code>).</p>
+        <p><b>3.</b> BotFather répond avec un <b>jeton</b> de la forme <code>123456789:AAE…</code>. C&rsquo;est ce jeton, et lui seul, qu&rsquo;il faut saisir ci-dessous.</p>
+        <p><b>4.</b> Laissez le bot en mode <i>privacy</i> par défaut : il n&rsquo;a besoin que de recevoir le numéro de téléphone des parents.</p>
+      </div>
       <button onclick="setupTelegramWebhook()" class="${btnSecondary} text-xs"><i class="fas fa-plug mr-1"></i> Tester la configuration</button>
     `}
+    <details class="mt-3">
+      <summary class="cursor-pointer text-sm font-semibold text-blue-700"><i class="fas fa-gear mr-1"></i>${tg.own ? 'Modifier le jeton du bot' : 'Saisir le jeton du bot'}</summary>
+      <div class="mt-3">
+        <label class="${lblCls}">Jeton du bot <span class="text-gray-400 font-normal">(fourni par @BotFather)</span></label>
+        <input id="tg-bot-token" type="password" autocomplete="off" class="${inputCls} mb-3" placeholder="123456789:AAE…">
+        <div class="flex gap-2 flex-wrap">
+          <button data-act="saveTelegramBot" class="${btnPrimary}" id="tg-bot-save"><i class="fas fa-circle-check mr-1"></i> Vérifier &amp; enregistrer</button>
+          ${tg.own ? `<button data-act="deleteTelegramBot" class="${btnSecondary} text-red-600" id="tg-bot-del"><i class="fas fa-trash mr-1"></i> Retirer ce bot</button>` : ''}
+        </div>
+        <p class="text-[11px] text-gray-400 mt-2">Le jeton est vérifié auprès de Telegram <b>avant</b> d&rsquo;être enregistré, puis stocké chiffré dans la base de cet établissement. Le webhook est configuré automatiquement. Le jeton n&rsquo;est jamais renvoyé au navigateur.</p>
+      </div>
+    </details>
+    <div id="tg-bot-result" class="hidden mt-3"></div>
   </div>
   <div class="bg-white rounded-xl shadow p-5 max-w-xl mt-4">
     <h3 class="font-bold text-gray-700 mb-2"><i class="fab fa-whatsapp text-green-600 mr-2"></i>WhatsApp Business — canal de l'établissement</h3>
