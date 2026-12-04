@@ -1576,6 +1576,7 @@ async function renderNotifsTab(el) {
         <label class="flex items-center gap-1"><input type="checkbox" id="nf-email_${key}" ${emailOff ? (prefs['email_'+key]===true?'checked':'') : (prefs['email_'+key]!==false?'checked':'')}> <i class="fas fa-envelope text-blue-500"></i> Email</label>
         <label class="flex items-center gap-1"><input type="checkbox" id="nf-sms_${key}" ${prefs['sms_'+key]===true?'checked':''}> <i class="fas fa-comment-sms text-green-500"></i> SMS</label>
         <label class="flex items-center gap-1"><input type="checkbox" id="nf-telegram_${key}" ${prefs['telegram_'+key]!==false?'checked':''}> <i class="fab fa-telegram text-sky-500"></i> Telegram</label>
+        <label class="flex items-center gap-1"><input type="checkbox" id="nf-whatsapp_${key}" ${prefs['whatsapp_'+key]===true?'checked':''}> <i class="fab fa-whatsapp text-green-600"></i> WhatsApp</label>
       </div>
     </div>`;
   let tg = { configured: false, linked: 0, bot: null };
@@ -1583,6 +1584,13 @@ async function renderNotifsTab(el) {
   // F83 : état WhatsApp. Aucun secret n'est renvoyé — seulement des indicateurs.
   let wa = { configured: false, own: false, display_phone: null, phone_number_id: null, verify_token_set: false, app_secret_set: false, signature_verified: false, linked: 0 };
   try { wa = (await api.get('/whatsapp/status')).data; } catch {}
+  // F83-bis : modèles approuvés. Les noms ne sont pas des secrets ; ils sont nécessaires
+  // pour afficher « configuré / non configuré » par type de notification.
+  try {
+    const wt = (await api.get('/whatsapp/templates')).data;
+    wa.templates = wt.templates || {};
+    wa.templates_configured_count = wt.configured_count || 0;
+  } catch { wa.templates = {}; wa.templates_configured_count = 0; }
   let chan = {};
   try { chan = (await db.list('settings', 'select=*&key=eq.telegram_channel'))[0]?.value || {}; } catch {}
   el.innerHTML = `
@@ -1687,6 +1695,30 @@ async function renderNotifsTab(el) {
         <p class="text-[11px] text-gray-400 mt-2">Les identifiants sont vérifiés auprès de Meta <b>avant</b> d'être enregistrés, puis stockés chiffrés dans la base de cet établissement. Le jeton n'est jamais renvoyé au navigateur.</p>
       </div>
     </details>
+    ${wa.configured ? `
+    <details class="mt-2" ${wa.templates_configured_count === 0 ? 'open' : ''}>
+      <summary class="cursor-pointer text-sm font-semibold text-amber-700"><i class="fas fa-file-lines mr-1"></i>Modèles de messages approuvés${wa.templates_configured_count ? ` (${wa.templates_configured_count}/4)` : ' — requis pour les envois automatiques'}</summary>
+      <div class="mt-3">
+        <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3 text-xs text-amber-900 space-y-1">
+          <p><b>Pourquoi ?</b> Meta n'autorise le texte libre que pendant 24 h après le dernier message du parent. Une absence ou une relance de frais part hors de ce délai : sans modèle approuvé, Meta refuse l'envoi (code 131047) et le parent n'est jamais prévenu.</p>
+          <p class="font-bold mt-2">Contrat de paramètres (fixe — à respecter lors de la création chez Meta)</p>
+          <p><code>{{1}}</code> = nom de l'élève · <code>{{2}}</code> = détail · <code>{{3}}</code> = nom de l'établissement</p>
+          <p class="mt-2">Créez les modèles dans <b>Meta → WhatsApp → Modèles de messages</b>, catégorie <i>Utilitaire</i>, langue <b>fr</b>. Saisissez ensuite leur nom exact ci-dessous : il sera vérifié auprès de Meta avant d'être enregistré.</p>
+        </div>
+        ${wa.templates_configured_count === 0 ? '<p class="text-xs text-red-700 bg-red-50 border border-red-200 rounded p-2 mb-3"><i class="fas fa-triangle-exclamation mr-1"></i>Aucun modèle enregistré : les notifications automatiques WhatsApp ne partiront pas (les autres canaux continuent).</p>' : ''}
+        ${Object.entries(wa.templates || {}).map(([k, t]) => `
+          <label class="${lblCls}">${esc(t.label)} <span class="text-gray-400 font-normal">— {{2}} : ${esc(t.detail)}</span></label>
+          <div class="flex items-center gap-2 mb-2">
+            <input id="wa-tpl-${k}" class="${inputCls} flex-1" placeholder="${esc(t.sample)}" value="${esc(t.name || '')}">
+            ${t.name ? '<span class="text-green-600 text-xs whitespace-nowrap"><i class="fas fa-circle-check"></i> enregistré</span>' : '<span class="text-gray-300 text-xs whitespace-nowrap">non configuré</span>'}
+          </div>
+        `).join('')}
+        <div class="flex gap-2 flex-wrap mt-1">
+          <button data-act="saveWhatsAppTemplates" class="${btnPrimary}" id="wa-tpl-save"><i class="fas fa-circle-check mr-1"></i> Vérifier &amp; enregistrer les modèles</button>
+        </div>
+        <p class="text-[11px] text-gray-400 mt-2">Un champ vidé retire le modèle. Les modèles absents ne bloquent pas les envois des autres : chaque type utilise son modèle, avec repli sur le modèle « Information ».</p>
+      </div>
+    </details>` : ''}
     <div id="wa-setup-result" class="hidden mt-3"></div>
   </div>
   <div class="bg-white rounded-xl shadow p-5 max-w-xl mt-4" id="health-block">
@@ -1803,6 +1835,8 @@ async function saveNotifSettings() {
     value['email_'+key] = document.getElementById('nf-email_'+key).checked;
     value['sms_'+key] = document.getElementById('nf-sms_'+key).checked;
     value['telegram_'+key] = document.getElementById('nf-telegram_'+key).checked;
+    const waEl = document.getElementById('nf-whatsapp_'+key);
+    if (waEl) value['whatsapp_'+key] = waEl.checked;
   }
   try { await db.update('settings', 'notifications', { value }); toast('Préférences enregistrées'); }
   catch (e) { toast('Erreur', 'error'); }
@@ -1894,6 +1928,46 @@ async function saveWhatsAppConfig(ev, el) {
   } catch (err) {
     toast(err.response?.data?.error || 'Échec de la configuration', 'error');
     if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-circle-check mr-1"></i> Vérifier &amp; enregistrer'; }
+  }
+}
+
+// Enregistre les modèles approuvés. Chaque nom est VÉRIFIÉ auprès de Meta avant d'être
+// retenu : un nom non approuvé ferait échouer chaque envoi un par un, sans que personne
+// ne s'en aperçoive. Les refus sont donc affichés individuellement, avec la raison.
+async function saveWhatsAppTemplates(ev, el) {
+  const btn = document.getElementById('wa-tpl-save');
+  const out = document.getElementById('wa-setup-result');
+  const payload = {};
+  for (const k of ['absence', 'frais', 'note', 'info']) {
+    const input = document.getElementById('wa-tpl-' + k);
+    if (input) payload[k] = (input.value || '').trim();
+  }
+  if (!Object.values(payload).some(Boolean)) {
+    return toast('Saisissez au moins un nom de modèle approuvé chez Meta.', 'error');
+  }
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Vérification auprès de Meta…'; }
+  try {
+    const r = (await api.post('/whatsapp/templates', payload)).data;
+    if (out) {
+      out.classList.remove('hidden');
+      const rej = (r.rejected || []);
+      out.innerHTML = `
+        ${(r.verified || []).length ? `<div class="bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-900 mb-2">
+          <p class="font-bold"><i class="fas fa-circle-check mr-1"></i>${(r.verified || []).length} modèle(s) vérifié(s) et enregistré(s)</p>
+          <ul class="list-disc ml-4 mt-1 space-y-0.5">${(r.verified || []).map(v => `<li><code>${esc(v.name)}</code> — approuvé${v.language ? ' (' + esc(v.language) + ')' : ''}</li>`).join('')}</ul>
+        </div>` : ''}
+        ${rej.length ? `<div class="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-900">
+          <p class="font-bold"><i class="fas fa-triangle-exclamation mr-1"></i>${rej.length} modèle(s) refusé(s)</p>
+          <ul class="list-disc ml-4 mt-1 space-y-0.5">${rej.map(x => `<li><code>${esc(x.name)}</code> — ${esc(x.detail)}</li>`).join('')}</ul>
+          <p class="mt-2">Vérifiez dans Meta → WhatsApp → Modèles de messages que le nom est exact et le statut « Approuvé ».</p>
+        </div>` : ''}
+      `;
+    }
+    toast(rej.length ? 'Certains modèles ont été refusés — voir le détail' : 'Modèles WhatsApp enregistrés', rej.length ? 'error' : 'success');
+    render();
+  } catch (err) {
+    toast(err.response?.data?.error || 'Échec de l’enregistrement des modèles', 'error');
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-circle-check mr-1"></i> Vérifier &amp; enregistrer les modèles'; }
   }
 }
 

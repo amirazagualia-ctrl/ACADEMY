@@ -4,8 +4,10 @@ import { linkedIds, teacherAssignedIds } from './auth'
 import { getBrand } from './brand'
 import { CODE_CHARS, sha256Hex } from './crypto'
 import { sendEmail, sendSMS, sendTelegram } from './notify'
+import { getWhatsAppChats, getWhatsAppTemplates, sendWhatsAppTemplate, type WaTemplateKey } from './whatsapp'
 import { getSettings, sb } from './supabase'
 import { cfg } from './tenant'
+import { normPhone } from './utils'
 import type { Bindings } from '../types/bindings'
 
 // ---------- Quittance : lien sécurisé + envoi Telegram ----------
@@ -73,6 +75,39 @@ export async function notifyParent(env: Bindings, studentId: number, type: strin
       await sb(env, 'notifications', { method: 'POST', body: JSON.stringify({ student_id: studentId, type, title, message, recipient: student.parent_phone, sent_via: 'telegram', status: r.sent ? 'sent' : 'logged' }) })
       results.push(`telegram:${r.sent}`)
     }
+  }
+  // WhatsApp (payant, par MODÈLE pré-approuvé — F83-bis)
+  //
+  // Deux conditions, toutes deux volontaires :
+  //   1. l'établissement a ACTIVÉ WhatsApp pour ce type (case cochée) — contrairement à
+  //      Telegram, chaque message est facturé par Meta : on n'envoie jamais par défaut ;
+  //   2. le parent a déjà écrit au numéro de l'école (`whatsapp_chats`, sans opt-out).
+  //      Premier contact = consentement, et c'est aussi la seule façon d'espérer être
+  //      dans la fenêtre de 24 h. Un parent jamais joint n'est pas spammé.
+  // Aucun repli en texte libre : hors fenêtre de 24 h Meta refuse, et l'école croirait
+  // les parents prévenus. Si le modèle manque, `template_missing` le dit explicitement.
+  if (prefs[`whatsapp_${typeKey}`] === true && student.parent_phone) {
+    try {
+      const chats = await getWhatsAppChats(env)
+      const conv = chats[normPhone(student.parent_phone)]
+      if (conv && !conv.optout) {
+        const tpl = await getWhatsAppTemplates(env)
+        const waKey: WaTemplateKey = typeKey === 'absence' ? 'absence' : typeKey === 'frais' ? 'frais' : 'note'
+        const name = tpl[waKey] || tpl.info
+        if (name) {
+          const brand = await getBrand(env)
+          const r = await sendWhatsAppTemplate(env, student.parent_phone, tpl[waKey] ? waKey : 'info', [
+            `${student.first_name} ${student.last_name}`,
+            message.length > 200 ? message.slice(0, 197) + '…' : message,
+            brand.name
+          ])
+          await sb(env, 'notifications', { method: 'POST', body: JSON.stringify({ student_id: studentId, type, title, message, recipient: student.parent_phone, sent_via: 'whatsapp', status: r.sent ? 'sent' : 'logged' }) })
+          results.push(`whatsapp:${r.sent}`)
+        } else {
+          results.push('whatsapp:template_missing')
+        }
+      }
+    } catch (e) { /* non bloquant : ne doit jamais empêcher l'e-mail ou Telegram */ }
   }
   return results
 }

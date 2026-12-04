@@ -95,6 +95,7 @@ get /api/tenants/admin/requests
 get /api/tenants/check/:slug
 get /api/tenants/install.sql
 get /api/whatsapp/status
+get /api/whatsapp/templates
 get /api/whatsapp/webhook
 get /ar
 get /ar/cgv
@@ -205,6 +206,7 @@ post /api/tenants/admin/invite
 post /api/tenants/test-db
 post /api/upload/:bucket
 post /api/whatsapp/config
+post /api/whatsapp/templates
 post /api/whatsapp/test
 post /api/whatsapp/webhook
 put /api/admin/brand

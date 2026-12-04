@@ -9,7 +9,7 @@
 //       chiffres) envoyé sans indicatif est REFUSÉ par Meta avec un message obscur :
 //       l'administrateur voit « échec » sans comprendre, et les familles ne reçoivent rien.
 import { describe, it, expect } from 'vitest'
-import { verifySignature, waNumber, whatsappPublic, newVerifyToken } from '../src/lib/whatsapp'
+import { verifySignature, waNumber, whatsappPublic, newVerifyToken, templatesPublic, WA_TEMPLATE_KEYS, WA_TEMPLATE_CATALOG } from '../src/lib/whatsapp'
 
 // Calcule la signature comme le fait Meta (HMAC-SHA256 hexadécimal).
 async function sign(secret: string, body: string): Promise<string> {
@@ -114,5 +114,42 @@ describe('F83 — jeton de vérification du webhook', () => {
     expect(a).not.toBe(b)
     // base64url : pas de « + », « / » ni « = », qui casseraient une URL de webhook.
     expect(a).toMatch(/^[A-Za-z0-9_-]+$/)
+  })
+})
+
+describe('F83-bis — modèles de messages approuvés', () => {
+  // Une notification scolaire part presque toujours hors de la fenêtre de 24 h de Meta.
+  // Le texte libre y est refusé (code 131047) : sans modèle, le parent n'est jamais
+  // prévenu. Ces tests verrouillent le contrat qui rend la vérification possible.
+  it('le catalogue couvre les quatre types utilisés par notifyParent', () => {
+    expect(WA_TEMPLATE_KEYS).toEqual(['absence', 'frais', 'note', 'info'])
+  })
+
+  it('chaque type a un libellé, un exemple de nom et un exemple de détail', () => {
+    for (const k of WA_TEMPLATE_KEYS) {
+      expect(WA_TEMPLATE_CATALOG[k].label.length).toBeGreaterThan(3)
+      expect(WA_TEMPLATE_CATALOG[k].sample).toMatch(/^[a-z0-9_]+$/)
+      expect(WA_TEMPLATE_CATALOG[k].detail.length).toBeGreaterThan(3)
+    }
+  })
+
+  it('templatesPublic ne renvoie aucun secret et marque null ce qui n’est pas configuré', () => {
+    const pub = templatesPublic({ absence: 'rahma_absence' } as any)
+    expect(pub.templates.absence.name).toBe('rahma_absence')
+    expect(pub.templates.frais.name).toBeNull()
+    expect(pub.configured_count).toBe(1)
+    expect(pub.total).toBe(4)
+    // Aucun jeton, aucune clé ne doit apparaître, même sous forme de champ vide.
+    const json = JSON.stringify(pub)
+    expect(json).not.toMatch(/token|secret|bearer/i)
+  })
+
+  it('annonce le contrat de paramètres, qui ne doit pas changer sans casser les modèles', () => {
+    const pub = templatesPublic({})
+    expect(pub.param_contract).toEqual(['nom de l’élève', 'détail', 'nom de l’établissement'])
+  })
+
+  it('un établissement sans modèle a un compte de zéro', () => {
+    expect(templatesPublic({}).configured_count).toBe(0)
   })
 })

@@ -206,6 +206,139 @@ async function hmacSha256Hex(secret: string, body: string): Promise<string> {
   return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('')
 }
 
+// ---------- Modèles de messages pré-approuvés (F83-bis) ----------
+//
+// POURQUOI DES MODÈLES. WhatsApp Cloud API n'autorise le texte libre que dans une fenêtre
+// de 24 h après le dernier message du destinataire. Une notification scolaire (absence,
+// note, relance de frais) part le plus souvent HORS de cette fenêtre : Meta refuse alors
+// l'envoi avec le code 131047. La seule voie fiable est un MODÈLE pré-approuvé par Meta.
+//
+// CONSÉQUENCE DE CONCEPTION : le texte n'est plus choisi par la plateforme, il est figé
+// chez Meta au moment de l'approbation. On fixe donc un CONTRAT DE PARAMÈTRES stable, et
+// l'école soumet ses modèles en conséquence :
+//   {{1}} = nom complet de l'élève
+//   {{2}} = détail (ex. « Absent le 4 décembre », « Note 14/20 en maths »)
+//   {{3}} = nom de l'établissement
+// Changer ce contrat casserait tous les modèles déjà approuvés : il ne doit pas bouger.
+export const WA_TEMPLATE_KEYS = ['absence', 'frais', 'note', 'info'] as const
+export type WaTemplateKey = typeof WA_TEMPLATE_KEYS[number]
+
+/** Catalogue : libellé affiché, exemple de nom, et ce que {{2}} contiendra. */
+export const WA_TEMPLATE_CATALOG: Record<WaTemplateKey, { label: string; sample: string; detail: string }> = {
+  absence: { label: 'Absence / Retard', sample: 'rahma_absence', detail: '« Absent le 4 décembre » ou « Retard le 4 décembre »' },
+  frais:   { label: 'Frais impayés',    sample: 'rahma_frais',   detail: '« Mensualité de décembre en retard »' },
+  note:    { label: 'Nouvelle note',    sample: 'rahma_note',    detail: '« 14/20 en mathématiques »' },
+  info:    { label: 'Information (cours, examen, événement)', sample: 'rahma_info', detail: 'titre de l’information' }
+}
+
+export type WaTemplates = Partial<Record<WaTemplateKey, string>>
+
+const TEMPLATES_KEY = 'whatsapp_templates'
+
+/** Modèles approuvés enregistrés pour l'établissement. Ne lève jamais. */
+export async function getWhatsAppTemplates(env: Bindings): Promise<WaTemplates> {
+  try {
+    const s = await getSettings(env, TEMPLATES_KEY)
+    const out: WaTemplates = {}
+    if (!s || typeof s !== 'object') return out
+    for (const k of WA_TEMPLATE_KEYS) {
+      const v = String((s as any)[k] || '').trim()
+      if (v) out[k] = v
+    }
+    return out
+  } catch { return {} }
+}
+
+/** Enregistre les noms de modèles. Un nom vide retire le modèle de la liste. */
+export async function saveWhatsAppTemplates(env: Bindings, tpl: WaTemplates): Promise<void> {
+  const clean: Record<string, string> = {}
+  for (const k of WA_TEMPLATE_KEYS) {
+    const v = String(tpl[k] || '').trim()
+    if (v) clean[k] = v
+  }
+  await sb(env, 'settings?on_conflict=key', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation,resolution=merge-duplicates' },
+    body: JSON.stringify({ key: TEMPLATES_KEY, value: { ...clean, updated_at: new Date().toISOString() } })
+  })
+}
+
+/** Vue publique : les noms de modèles ne sont pas des secrets, mais on ne renvoie que
+ *  ce qui existe — l'écran affiche « non configuré » pour les autres. */
+export function templatesPublic(tpl: WaTemplates) {
+  const catalog: Record<string, any> = {}
+  for (const k of WA_TEMPLATE_KEYS) {
+    catalog[k] = { label: WA_TEMPLATE_CATALOG[k].label, sample: WA_TEMPLATE_CATALOG[k].sample, detail: WA_TEMPLATE_CATALOG[k].detail, name: tpl[k] || null }
+  }
+  return {
+    templates: catalog,
+    configured_count: Object.keys(tpl).length,
+    total: WA_TEMPLATE_KEYS.length,
+    param_contract: ['nom de l’élève', 'détail', 'nom de l’établissement']
+  }
+}
+
+/** Vérifie auprès de Meta qu'un modèle existe et est approuvé.
+ *  On ne stocke pas un nom au hasard : un modèle non approuvé ferait échouer chaque envoi
+ *  silencieusement, et l'école croirait les parents prévenus. */
+export async function verifyTemplate(cfg: WhatsAppCfg, name: string): Promise<{ ok: boolean; status?: string; detail?: string; language?: string }> {
+  if (!cfg.token) return { ok: false, detail: 'canal non configuré' }
+  if (!cfg.wabaId) return { ok: false, detail: 'WhatsApp Business Account ID manquant (nécessaire pour vérifier un modèle)' }
+  try {
+    const url = waApi(`${cfg.wabaId}/message_templates?name=${encodeURIComponent(name)}&fields=name,status,language,category`)
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${cfg.token}` } })
+    const data: any = await res.json().catch(() => ({}))
+    if (!res.ok) return { ok: false, detail: data?.error?.message || `http_${res.status}` }
+    const t = (data?.data || []).find((x: any) => String(x.name) === String(name))
+    if (!t) return { ok: false, detail: `aucun modèle nommé « ${name} » dans ce compte WhatsApp Business` }
+    const approved = String(t.status).toUpperCase() === 'APPROVED'
+    return { ok: approved, status: t.status, language: t.language, detail: approved ? undefined : `statut « ${t.status} » — Meta doit encore l’approuver` }
+  } catch (e: any) {
+    return { ok: false, detail: e?.message || 'erreur réseau' }
+  }
+}
+
+/** Envoi par MODÈLE pré-approuvé. `params` suit le contrat : [élève, détail, établissement]. */
+export async function sendWhatsAppTemplate(env: Bindings, to: string, key: WaTemplateKey, params: string[]) {
+  const cfg = await getWhatsApp(env)
+  if (!cfg.token || !cfg.phoneNumberId) return { sent: false, reason: 'whatsapp_not_configured' as string }
+  const dest = waNumber(to)
+  if (!dest) return { sent: false, reason: 'invalid_phone' }
+  const tpl = await getWhatsAppTemplates(env)
+  const name = tpl[key]
+  // Pas de repli en texte libre : hors de la fenêtre de 24 h Meta le refuserait, et
+  // l'école croirait à tort le parent prévenu. On dit clairement que le modèle manque.
+  if (!name) return { sent: false, reason: 'template_missing' as string }
+  try {
+    const res = await fetch(waApi(`${cfg.phoneNumberId}/messages`), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to: dest,
+        type: 'template',
+        template: {
+          name,
+          language: { code: 'fr' },
+          components: [{ type: 'body', parameters: params.slice(0, 3).map(p => ({ type: 'text', text: String(p ?? '') })) }]
+        }
+      })
+    })
+    const data: any = await res.json().catch(() => ({}))
+    if (res.ok && data?.messages?.[0]?.id) return { sent: true, id: data.messages[0].id as string }
+    const code = data?.error?.code
+    // 131047 : hors fenêtre de 24 h sans modèle valide. 132000/132001 : paramètres ou
+    // modèle non conforme. On les nomme pour que l'administrateur sache quoi corriger.
+    const hint = code === 131047 ? 'hors fenêtre de 24 h — le modèle doit être approuvé'
+      : (code === 132000 || code === 132001) ? 'modèle non approuvé ou paramètres non conformes'
+      : data?.error?.message || `http_${res.status}`
+    return { sent: false, reason: hint, code }
+  } catch (e: any) {
+    return { sent: false, reason: e?.message || 'network_error' }
+  }
+}
+
 /** Liaisons numéro → conversation, mémorisées dans la base de l'établissement.
  *  Contrairement à Telegram, WhatsApp n'a pas besoin d'un identifiant de discussion :
  *  le numéro suffit. On garde donc la table pour l'historique et les désabonnements. */

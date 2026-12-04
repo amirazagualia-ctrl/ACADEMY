@@ -8,7 +8,9 @@ import { audit, getUser } from '../lib/auth'
 import { getBrand } from '../lib/brand'
 import {
   clearWhatsApp, getWhatsApp, getWhatsAppChats, newVerifyToken, saveWhatsApp,
-  saveWhatsAppChats, sendWhatsApp, verifySignature, waApi, waNumber, whatsappPublic
+  saveWhatsAppChats, sendWhatsApp, verifySignature, waApi, waNumber, whatsappPublic,
+  getWhatsAppTemplates, saveWhatsAppTemplates, templatesPublic, verifyTemplate,
+  WA_TEMPLATE_KEYS, type WaTemplateKey
 } from '../lib/whatsapp'
 import { normPhone } from '../lib/utils'
 import { sb } from '../lib/supabase'
@@ -100,6 +102,62 @@ app.delete('/api/whatsapp/config', async (c) => {
   await clearWhatsApp(c.env)
   await audit(c.env, c, user, 'delete', 'settings', 'whatsapp', { phone_number_id: before.phoneNumberId }, null)
   return c.json({ ok: true, source: (await getWhatsApp(c.env)).source })
+})
+
+// ---------- Modèles de messages pré-approuvés (F83-bis) ----------
+
+// État des modèles : noms enregistrés + catalogue attendu + contrat de paramètres.
+app.get('/api/whatsapp/templates', async (c) => {
+  const user = await getUser(c)
+  if (!user || !['admin', 'teacher'].includes(user.role)) return c.json({ error: 'Accès refusé' }, 403)
+  const tpl = await getWhatsAppTemplates(c.env)
+  const cfg = await getWhatsApp(c.env)
+  return c.json({ ...templatesPublic(tpl), configured: Boolean(cfg.token && cfg.phoneNumberId) })
+})
+
+// Enregistre les noms de modèles APRÈS vérification auprès de Meta.
+// Sans cette vérification, un nom mal saisi produirait des envois refusés un par un,
+// et l'école croirait les parents prévenus — la panne la plus coûteuse à diagnostiquer.
+app.post('/api/whatsapp/templates', async (c) => {
+  const user = await getUser(c)
+  if (user?.role !== 'admin') return c.json({ error: 'Accès refusé' }, 403)
+  const cfg = await getWhatsApp(c.env)
+  if (!cfg.token || !cfg.phoneNumberId) {
+    return c.json({ error: 'Configurez d’abord le canal (jeton + Phone number ID) : la vérification des modèles en dépend.' }, 400)
+  }
+  if (!cfg.wabaId) {
+    return c.json({ error: 'Renseignez le WhatsApp Business Account ID dans la configuration du canal : il est nécessaire pour vérifier un modèle auprès de Meta.' }, 400)
+  }
+  const b = await c.req.json().catch(() => ({}))
+  const incoming = (b && typeof b === 'object') ? b : {}
+  const next: Record<string, string> = {}
+  const rejected: { key: string; name: string; detail: string }[] = []
+  const verified: { key: string; name: string; language?: string }[] = []
+
+  for (const key of WA_TEMPLATE_KEYS) {
+    const name = String(incoming[key] || '').trim()
+    if (!name) continue
+    if (!/^[a-z0-9_]{1,512}$/.test(name)) {
+      rejected.push({ key, name, detail: 'nom invalide : minuscules, chiffres et soulignés uniquement' })
+      continue
+    }
+    const v = await verifyTemplate(cfg, name)
+    if (!v.ok) { rejected.push({ key, name, detail: v.detail || 'non approuvé' }); continue }
+    next[key] = name
+    verified.push({ key, name, language: v.language })
+  }
+
+  // Les modèles déjà enregistrés et NON soumis cette fois sont conservés : l'écran
+  // peut n'en modifier qu'un sans effacer les autres. Un champ vidé, lui, retire.
+  const current = await getWhatsAppTemplates(c.env)
+  for (const key of WA_TEMPLATE_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(incoming, key)) continue
+    if (current[key]) next[key] = current[key]
+  }
+
+  await saveWhatsAppTemplates(c.env, next as any)
+  await audit(c.env, c, user, 'update', 'settings', 'whatsapp_templates', null, { templates: Object.keys(next) })
+  return c.json({ ok: rejected.length === 0, verified, rejected, ...templatesPublic(next as any) })
 })
 
 // Envoi d'un message de test : prouve que le canal fonctionne de bout en bout.
