@@ -31,6 +31,9 @@ get /api/auth/google/callback
 get /api/auth/google/status
 get /api/auth/me
 get /api/auth/sessions
+get /api/badges/catalog
+get /api/badges/mine
+get /api/badges/student/:id
 get /api/bank
 get /api/bank/moderation
 get /api/bank/stats
@@ -149,6 +152,7 @@ post /api/auth/logout
 post /api/auth/logout-all
 post /api/auth/refresh
 post /api/auth/signup
+post /api/badges/seen
 post /api/bank
 post /api/bank/:id/favorite
 post /api/bank/:id/report

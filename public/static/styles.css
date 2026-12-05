@@ -349,3 +349,12 @@ html.dark .portal-btn-ghost { background: #1e293b; border-color: #334155; color:
 @media (max-width: 640px) {
   .portal-card { padding: 1.25rem; box-shadow: none; border-radius: 1rem; }
 }
+
+/* F84 — badges d'effort : icône emoji, sans police d'icônes (lisible même hors ligne) */
+.badge-icon-lg {
+  font-size: 1.9rem; line-height: 1; flex-shrink: 0;
+  width: 3rem; height: 3rem; border-radius: .9rem;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .65);
+}
+html.dark .badge-icon-lg { background: rgba(255, 255, 255, .12); }

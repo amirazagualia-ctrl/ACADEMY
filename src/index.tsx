@@ -37,6 +37,7 @@ import paymentsRoutes from './routes/payments'
 import progressRoutes from './routes/progress'
 import aiRoutes from './routes/ai'
 import evaluationsRoutes from './routes/evaluations'
+import badgesRoutes from './routes/badges'
 import bankRoutes from './routes/bank'
 import curriculumRoutes from './routes/curriculum'
 import importsRoutes from './routes/imports'
@@ -179,6 +180,7 @@ app.route('/', paymentsRoutes)
 app.route('/', progressRoutes)
 app.route('/', aiRoutes)
 app.route('/', evaluationsRoutes)
+app.route('/', badgesRoutes)
 app.route('/', bankRoutes)
 app.route('/', curriculumRoutes)
 app.route('/', importsRoutes)

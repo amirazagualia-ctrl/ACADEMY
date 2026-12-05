@@ -63,6 +63,7 @@ const mainPageFor = (b: Brand, opts: { rafiq?: boolean } = {}) => `<!DOCTYPE htm
   <script src="/static/views-certificates.js"></script>
   <script src="/static/views-import.js"></script>
   <script src="/static/views-progress.js"></script>
+  <script src="/static/views-badges.js"></script>
   <script src="/static/views-ai.js"></script>
   <script src="/static/views-eva-i18n.js"></script>
   <script src="/static/views-eva-editor.js"></script>

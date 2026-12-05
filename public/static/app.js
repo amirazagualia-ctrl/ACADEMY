@@ -421,6 +421,7 @@ const ROUTES = {
   interactive: { icon:'fa-gamepad', label:'Cours interactifs', roles:['admin','teacher','parent','student'] },
   rafiq: { icon:'fa-user-tie', label:'رفيق المعلم', roles:['admin','teacher'] },
   certificates: { icon:'fa-certificate', label:'Certificats', roles:['admin','teacher','parent','student'] },
+  badges: { icon:'fa-award', label:'Mes badges', roles:['admin','teacher','parent','student'] },
   registrations: { icon:'fa-file-signature', label:'Inscriptions', roles:['admin'] },
   teachers: { icon:'fa-chalkboard-user', label:'Enseignants', roles:['admin'] },
   classes: { icon:'fa-school', label:'Classes', roles:['admin','teacher'] },
@@ -502,7 +503,7 @@ const NAV_GROUPS = [
   { key: 'home', label: 'Accueil', icon: 'fa-house', routes: ['dashboard', 'parent', 'notifications'] },
   { key: 'students', label: 'Élèves', icon: 'fa-user-graduate', routes: ['students', 'attendance', 'notebook', 'gradebook'] },
   { key: 'pedagogy', label: 'Pédagogie', icon: 'fa-chalkboard', routes: ['rafiq', 'courses', 'interactive', 'homeworks', 'evaluations', 'examwizard', 'bank', 'calendar', 'timetable'] },
-  { key: 'follow', label: 'Suivi', icon: 'fa-chart-line', routes: ['grades', 'fees', 'analytics', 'certificates'] },
+  { key: 'follow', label: 'Suivi', icon: 'fa-chart-line', routes: ['grades', 'badges', 'fees', 'analytics', 'certificates'] },
   { key: 'comm', label: 'Communication', icon: 'fa-comments', routes: ['chat'] },
   { key: 'admin', label: 'Administration', icon: 'fa-gears', routes: ['registrations', 'teachers', 'classes', 'subjects', 'curriculum', 'settings'] }
 ];
