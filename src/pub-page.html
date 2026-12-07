@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rahma Academy — Toute la gestion de votre centre de formation, en une seule plateforme</title>
+<meta name="description" content="Élèves, présences, notes, bulletins PDF, mensualités et notifications aux parents : Rahma Academy centralise la gestion de votre centre, du primaire au secondaire. Regardez la démo de 60 secondes.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rahma Academy — Gérez votre centre de formation simplement">
+<meta property="og:description" content="Présence, notes, bulletins PDF, frais et notifications automatiques. Du 1AP au 4AS. Démo vidéo de 60 s.">
+<meta property="og:url" content="https://rahma-academy.pages.dev/">
+<meta name="theme-color" content="#000612">
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/favicon.png">
+<link rel="apple-touch-icon" href="/static/logo-rahma.png">
+<meta property="og:image" content="https://rahma-academy.pages.dev/static/logo-rahma.png">
+<meta property="og:site_name" content="Rahma Academy">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000612; --bg2:#061021; --card:#0b1f3a; --line:rgba(255,255,255,.10);
+  --txt:#E8EFF9; --mut:#9FB2CC; --em:#1d4ed8; --em2:#3b82f6; --gold:#f59e0b; --sky:#38bdf8; --ok:#16a34a; --red:#e11d48;
+  --r:18px; --max:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.ar{font-family:'Noto Kufi Arabic',sans-serif;direction:rtl}
+.mut{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:800;border:1px solid transparent;cursor:pointer;font-size:15px;transition:.2s;font-family:inherit}
+.btn-p{background:linear-gradient(135deg,var(--gold),#d97706);color:#1a1206;box-shadow:0 10px 30px rgba(245,158,11,.30)}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(245,158,11,.45)}
+.btn-g{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--txt)}
+.btn-g:hover{background:rgba(255,255,255,.12)}
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(0,6,18,.82);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.4px}
+.brandlogo{height:44px;width:44px;object-fit:contain;display:block;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+.brandname{display:flex;flex-direction:column;line-height:1.05;letter-spacing:.06em}
+.brandname-2{color:var(--gold);font-size:12px;letter-spacing:.22em}
+.mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#1e3a8a,#1d4ed8);display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px}
+.nav-links{display:flex;gap:26px;font-size:14px;color:var(--mut);font-weight:600}
+.nav-links a:hover{color:var(--em2)}
+section{padding:78px 0}
+.eyebrow{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(29,78,216,.14);border:1px solid rgba(29,78,216,.35);color:var(--em2);font-size:12.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+h1{font-size:clamp(32px,5.2vw,58px);line-height:1.1;margin:18px 0 14px;font-weight:800;letter-spacing:-1px}
+h2{font-size:clamp(26px,3.6vw,40px);line-height:1.15;margin:14px 0 10px;font-weight:800;letter-spacing:-.5px}
+h3{margin:0 0 6px;font-size:18px;font-weight:800}
+.lead{font-size:clamp(16px,2vw,19px);color:var(--mut);max-width:640px}
+.grad{background:linear-gradient(120deg,var(--em2),var(--sky) 60%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{position:relative;padding:70px 0 40px;overflow:hidden}
+.hero:before{content:"";position:absolute;width:760px;height:760px;top:-380px;right:-220px;background:radial-gradient(circle,rgba(29,78,216,.28),transparent 62%);pointer-events:none}
+.hero:after{content:"";position:absolute;width:620px;height:620px;bottom:-330px;left:-240px;background:radial-gradient(circle,rgba(245,158,11,.14),transparent 62%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:46px;align-items:center;position:relative}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0}
+.chip{padding:7px 13px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mut);background:rgba(255,255,255,.04)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.trust{margin-top:18px;font-size:13px;color:var(--mut)}
+.mock{background:linear-gradient(160deg,#14263E,#0E1A2B);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.mock-bar{display:flex;gap:6px;margin-bottom:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:#334155}
+.mock-row{display:flex;align-items:center;gap:12px;padding:11px;border-radius:12px;background:rgba(255,255,255,.04);margin-bottom:8px;font-size:13.5px}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#04231C;flex:none}
+.tag{margin-left:auto;font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(29,78,216,.15);color:var(--em2);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px;position:relative}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;text-align:center}
+.stat b{display:block;font-size:clamp(26px,3.4vw,38px);font-weight:800;color:var(--em2);line-height:1.1}
+.stat span{font-size:13px;color:var(--mut)}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;transition:.25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(29,78,216,.45)}
+.ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:rgba(29,78,216,.13);border:1px solid rgba(29,78,216,.28);margin-bottom:14px}
+.card p{margin:0;color:var(--mut);font-size:14.5px}
+.center{text-align:center}
+.center .lead{margin:0 auto}
+/* ---------- LECTEUR VIDEO ---------- */
+.player{background:linear-gradient(160deg,#101E33,#0B1526);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:0 40px 90px rgba(0,0,0,.5);max-width:960px;margin:34px auto 0}
+.stage{cursor:pointer;position:relative;border-radius:16px;overflow:hidden;background:#08101C;display:grid;place-items:center}
+#demoCanvas{display:block;width:100%;height:auto;max-height:76vh}
+.stage.vert #demoCanvas{max-height:78vh;width:auto;max-width:100%}
+.badge-live{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.5);border:1px solid var(--line);color:var(--em2);font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;letter-spacing:.6px}
+.bigplay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,12,22,.45);border:0;cursor:pointer;color:#fff}
+.bigplay span{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#d97706);display:grid;place-items:center;font-size:30px;color:#1a1206;box-shadow:0 14px 40px rgba(245,158,11,.5)}
+.bigplay.hide{display:none}
+.bar{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.ib{width:42px;height:42px;flex:none;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--txt);cursor:pointer;font-size:16px;display:grid;place-items:center;transition:.2s}
+.ib:hover{background:rgba(29,78,216,.2);border-color:rgba(29,78,216,.5)}
+.ib.on{background:rgba(29,78,216,.25);border-color:var(--em);color:var(--em2)}
+#seek{flex:1;min-width:140px;accent-color:var(--em);height:6px}
+.time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut);min-width:92px;text-align:center}
+.chapters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ch{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.ch.on{background:rgba(29,78,216,.18);border-color:var(--em);color:var(--em2)}
+.pnote{font-size:12.5px;color:var(--mut);text-align:center;margin-top:12px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+details{max-width:960px;margin:18px auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+summary{cursor:pointer;font-weight:800;font-size:14.5px}
+details ol{color:var(--mut);font-size:14px;padding-left:20px}
+/* ---------- COMPARATIF ---------- */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+.vs .card ul{list-style:none;padding:0;margin:12px 0 0;font-size:14.5px}
+.vs li{padding:8px 0 8px 28px;position:relative;color:var(--mut)}
+.vs .bad li:before{content:"✕";position:absolute;left:0;color:#e11d48;font-weight:800}
+.vs .good li:before{content:"✓";position:absolute;left:0;color:var(--em2);font-weight:800}
+.vs .good{border-color:rgba(29,78,216,.45);background:linear-gradient(160deg,rgba(29,78,216,.10),var(--card))}
+.steps{counter-reset:s}
+.step{position:relative;padding-top:8px}
+.step:before{counter-increment:s;content:counter(s);width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;font-weight:800;display:grid;place-items:center;margin-bottom:14px;font-size:18px}
+.faq details{max-width:860px;margin:0 auto 12px}
+.faq p{color:var(--mut);font-size:14.5px;margin:10px 0 0}
+.final{background:linear-gradient(140deg,rgba(29,78,216,.20),rgba(56,189,248,.10));border:1px solid rgba(29,78,216,.3);border-radius:26px;padding:48px 28px;text-align:center}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-size:13.5px}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.reveal{opacity:0;transform:translateY(24px);transition:.7s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1;transform:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120%);background:var(--em);color:#04231C;font-weight:800;padding:12px 20px;border-radius:999px;z-index:99;transition:.35s;font-size:14px}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:900px){
+  .hero-grid,.g3,.g2,.vs{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none}
+  section{padding:56px 0}
+}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="https://rahma-academy.pages.dev/"><img class="brandlogo" src="/static/logo-rahma.png" alt="Rahma Academy" width="44" height="44"><span class="brandname">RAHMA<span class="brandname-2">ACADEMY</span></span></a>
+    <nav class="nav-links">
+      <a href="#demo">Démo vidéo</a><a href="#features">Fonctionnalités</a><a href="#steps">Démarrer</a><a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-p" href="https://rahma-academy.pages.dev/">Créer mon établissement</a>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Plateforme de gestion scolaire · منصة رحمة</span>
+      <h1>Votre centre de formation, <span class="grad">enfin simple à gérer.</span></h1>
+      <p class="lead">Élèves, présences, notes, bulletins PDF, mensualités et notifications aux parents : <b>tout au même endroit</b>, du primaire au secondaire (1AP → 4AS).</p>
+      <div class="chips">
+        <span class="chip">📚 3 cycles · 13 niveaux</span><span class="chip">📝 Bulletins PDF</span>
+        <span class="chip">💳 Quittances Telegram</span><span class="chip">📲 Inscription par QR Code</span>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-p" href="https://rahma-academy.pages.dev/">🚀 Créer mon établissement</a>
+        <a class="btn btn-g" href="#demo">▶ Regarder la démo (60 s)</a>
+      </div>
+      <p class="trust">Connexion par simple e-mail · Aucune installation · Fonctionne sur mobile et ordinateur</p>
+    </div>
+    <div class="mock reveal">
+      <div class="mock-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+      <div class="mock-row"><span class="av" style="background:#3b82f6">AB</span> Amine B. <span class="tag">7e année</span></div>
+      <div class="mock-row"><span class="av" style="background:#38bdf8">YK</span> Yasmine K. <span class="tag">1AS</span></div>
+      <div class="mock-row"><span class="av" style="background:#f59e0b">MS</span> Mehdi S. <span class="tag">4AP</span></div>
+      <div class="mock-row"><span class="av" style="background:#A78BFA">LB</span> Lina B. <span class="tag">9e année</span></div>
+      <div class="mock-row" style="background:rgba(29,78,216,.14)">✅ Présence du jour enregistrée <span class="tag">142 / 148</span></div>
+      <div class="mock-row" style="background:rgba(56,189,248,.12)">📄 Bulletin T1 généré <span class="tag">PDF</span></div>
+      <div class="mock-row" style="background:rgba(245,158,11,.12)">🔔 Parents notifiés <span class="tag">Auto</span></div>
+    </div>
+  </div>
+  <div class="wrap stats">
+    <div class="stat reveal"><b class="count" data-stat="students" data-to="10">0</b><span>Élèves inscrits · <span class="ar">تلاميذ</span></span></div>
+    <div class="stat reveal"><b class="count" data-stat="courses" data-to="77">0</b><span>Cours &amp; ressources · <span class="ar">دروس</span></span></div>
+    <div class="stat reveal"><b class="count" data-stat="teachers" data-to="7">0</b><span>Enseignants · <span class="ar">معلمون</span></span></div>
+    <div class="stat reveal"><b class="count" data-stat="levels" data-to="13">0</b><span>Niveaux scolaires · <span class="ar">مستويات</span></span></div>
+  </div>
+</div>
+
+<!-- ================= DEMO VIDEO ================= -->
+<section id="demo">
+  <div class="wrap center">
+    <span class="eyebrow">Vidéo démonstrative</span>
+    <h2>Regardez Rahma Academy <span class="grad">en action</span></h2>
+    <p class="lead">60 secondes pour voir le parcours complet : connexion, élèves, présence, notes &amp; bulletin PDF, mensualités et notifications aux parents.</p>
+
+    <div class="player">
+      <div class="stage" id="stage">
+        <canvas id="demoCanvas" width="1280" height="720" aria-label="Vidéo de démonstration animée de la plateforme Rahma Academy"></canvas>
+        <button class="bigplay" id="bigplay" aria-label="Lire la démonstration"><span>▶</span></button>
+      </div>
+      <div class="bar">
+        <button class="ib" id="play" aria-label="Lecture / pause">▶</button>
+        <button class="ib" id="restart" aria-label="Recommencer">⟲</button>
+        <input id="seek" type="range" min="0" max="60" step="0.1" value="0" aria-label="Position de la vidéo">
+        <span class="time" id="time">0:00 / 1:00</span>
+        <button class="ib" id="voice" aria-label="Activer la voix off française">🔊</button>
+        <button class="ib" id="ratio" aria-label="Format 16:9 ou 9:16">📱</button>
+        <button class="ib" id="full" aria-label="Plein écran">⛶</button>
+      </div>
+      <div class="chapters" id="chapters"></div>
+      <div class="tools">
+        <button class="btn btn-p" id="dl">⬇ Télécharger la vidéo (WebM)</button>
+        <button class="btn btn-g" id="png">🖼 Télécharger l'affiche (PNG)</button>
+        <a class="btn btn-g" href="https://rahma-academy.pages.dev/">Essayer la plateforme</a>
+      </div>
+      <p class="pnote">Animation de démonstration reconstituée à partir des fonctionnalités du site — données illustratives. La voix off n'est pas incluse dans le fichier téléchargé (sous-titres intégrés). Pendant l'export, gardez cet onglet au premier plan.</p>
+    </div>
+
+    <details>
+      <summary>📝 Script voix off &amp; storyboard (pour tourner votre vraie capture d'écran)</summary>
+      <ol id="script"></ol>
+      <p class="mut" style="font-size:13.5px">Astuce : enregistrez votre écran sur <b>rahma-academy.pages.dev</b> en suivant ces 8 plans, ajoutez la voix off, puis remplacez le canvas par une balise <code>&lt;video src="demo.mp4" controls poster="poster.jpg"&gt;</code>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================= AVANT / APRES ================= -->
+<section>
+  <div class="wrap center">
+    <span class="eyebrow">Avant / Après</span>
+    <h2>Fini les registres, les fichiers Excel et les relances manuelles</h2>
+    <div class="vs" style="text-align:left">
+      <div class="card bad reveal">
+        <h3>😩 Sans plateforme</h3>
+        <ul>
+          <li>Registres papier et fiches éparpillées</li>
+          <li>Bulletins recalculés à la main chaque trimestre</li>
+          <li>Appels aux parents pour les impayés</li>
+          <li>Absences découvertes trop tard</li>
+          <li>Cours distribués en photocopies</li>
+        </ul>
+      </div>
+      <div class="card good reveal">
+        <h3>😌 Avec Rahma Academy</h3>
+        <ul>
+          <li>Fiches élèves complètes avec photo, 3 cycles</li>
+          <li>Notes par trimestre et bulletins PDF téléchargeables</li>
+          <li>Suivi des paiements + quittances Telegram automatiques</li>
+          <li>Présence quotidienne et alertes ciblées</li>
+          <li>Cours PDF, Word et affiches pédagogiques par niveau</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section id="features">
+  <div class="wrap center">
+    <span class="eyebrow">Fonctionnalités</span>
+    <h2>6 modules, <span class="grad">une seule plateforme</span></h2>
+    <p class="lead">Tout ce qu'un centre de formation doit gérer au quotidien, réuni dans un espace unique.</p>
+    <div class="grid g3" style="margin-top:34px;text-align:left">
+      <div class="card reveal"><div class="ico">👨‍🎓</div><h3>Gestion des élèves</h3><p>Fiches complètes avec photo, du 1AP au 4AS sur les 3 cycles : primaire, base et secondaire.</p></div>
+      <div class="card reveal"><div class="ico">🗓️</div><h3>Présence &amp; calendrier</h3><p>Suivi quotidien de la présence, emploi du temps et calendrier scolaire de l'établissement.</p></div>
+      <div class="card reveal"><div class="ico">📊</div><h3>Notes &amp; bulletins PDF</h3><p>Saisie des notes par trimestre, carnet de notation et bulletins téléchargeables en PDF.</p></div>
+      <div class="card reveal"><div class="ico">💳</div><h3>Frais &amp; mensualités</h3><p>Suivi des paiements, quittances envoyées sur Telegram et relances automatiques.</p></div>
+      <div class="card reveal"><div class="ico">🔔</div><h3>Notifications ciblées</h3><p>Parents, élèves et enseignants informés : cours, événements, examens, absences et notes.</p></div>
+      <div class="card reveal"><div class="ico">📚</div><h3>Cours &amp; documents</h3><p>PDF, Word, affiches pédagogiques et cours interactifs, classés par niveau.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= POUR QUI ================= -->
+<section>
+  <div class="wrap center">
+    <span class="eyebrow">Pour qui ?</span>
+    <h2>Un espace pour chaque rôle</h2>
+    <div class="grid g2" style="margin-top:30px;text-align:left">
+      <div class="card reveal"><div class="ico">🏫</div><h3>Direction</h3><p>Vue d'ensemble : effectifs, présence, résultats, encaissements et documents, en temps réel.</p></div>
+      <div class="card reveal"><div class="ico">🧑‍🏫</div><h3>Enseignants</h3><p>Appel rapide, saisie des notes, dépôt des cours et ressources par niveau.</p></div>
+      <div class="card reveal"><div class="ico">👪</div><h3>Parents</h3><p>Informés des absences, des notes, des examens et des échéances de paiement.</p></div>
+      <div class="card reveal"><div class="ico">🎒</div><h3>Élèves</h3><p>Espace membres, cours téléchargeables et inscription simplifiée par QR Code.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEPS ================= -->
+<section id="steps">
+  <div class="wrap center">
+    <span class="eyebrow">Démarrage</span>
+    <h2>Opérationnel en <span class="grad">3 étapes</span></h2>
+    <div class="grid g3 steps" style="margin-top:34px;text-align:left">
+      <div class="card step reveal"><h3>Créez votre établissement</h3><p>Un e-mail suffit : la plateforme vous reconnaît et ouvre votre espace.</p></div>
+      <div class="card step reveal"><h3>Inscrivez vos élèves</h3><p>Formulaire d'inscription ou QR Code à partager aux parents et aux élèves.</p></div>
+      <div class="card step reveal"><h3>Gérez au quotidien</h3><p>Présence, notes, bulletins, frais et notifications : tout part automatiquement.</p></div>
+    </div>
+    <div class="cta-row" style="justify-content:center;margin-top:30px">
+      <a class="btn btn-p" href="https://rahma-academy.pages.dev/">Créer mon établissement</a>
+      <a class="btn btn-g" href="https://rahma-academy.pages.dev/">J'ai le code de mon établissement</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq" class="faq">
+  <div class="wrap center"><span class="eyebrow">FAQ</span><h2>Questions fréquentes</h2></div>
+  <div class="wrap" style="margin-top:26px">
+    <details><summary>Comment se connecter ?</summary><p>Votre adresse e-mail suffit : la plateforme sait où vous connecter. Vous pouvez aussi utiliser le code de votre établissement pour une connexion directe.</p></details>
+    <details><summary>Quels niveaux sont pris en charge ?</summary><p>Les 3 cycles : primaire (1re → 6e année), base (7e → 9e année) et secondaire (1re → 4e année), du 1AP au 4AS.</p></details>
+    <details><summary>Les bulletins sont-ils imprimables ?</summary><p>Oui. Les notes sont saisies par trimestre et les bulletins sont téléchargeables au format PDF.</p></details>
+    <details><summary>Comment les parents sont-ils informés ?</summary><p>Par des notifications ciblées (cours, événements, examens, absences, notes) et par des quittances de paiement envoyées sur Telegram.</p></details>
+    <details><summary>Faut-il installer un logiciel ?</summary><p>Non. Tout se fait en ligne depuis un navigateur, sur ordinateur comme sur mobile.</p></details>
+  </div>
+</section>
+
+<!-- ================= CTA FINAL ================= -->
+<section>
+  <div class="wrap">
+    <div class="final reveal">
+      <h2>Prêt à digitaliser votre centre ?</h2>
+      <p class="lead" style="margin:0 auto 22px">Rejoignez Rahma Academy et concentrez-vous sur l'essentiel : enseigner. <span class="ar" style="display:block;margin-top:6px">رحمة أكاديمي — منصة تسيير مركز التكوين</span></p>
+      <div class="cta-row" style="justify-content:center">
+        <a class="btn btn-p" href="https://rahma-academy.pages.dev/">🚀 Créer mon établissement</a>
+        <a class="btn btn-g" href="https://rahma-academy.pages.dev/">📲 Inscrire un élève</a>
+      </div>
+      <div class="tools" style="margin-top:22px">
+        <a class="btn btn-g" id="wa" target="_blank" rel="noopener">Partager sur WhatsApp</a>
+        <a class="btn btn-g" id="fb" target="_blank" rel="noopener">Partager sur Facebook</a>
+        <button class="btn btn-g" id="copy">🔗 Copier le lien</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap foot">
+  <span>© <span id="yr"></span> Rahma Academy — Plateforme de gestion d'un centre de formation.</span>
+  <a href="https://rahma-academy.pages.dev/" style="color:var(--em2);font-weight:700">rahma-academy.pages.dev ↗</a>
+</div></footer>
+<div class="toast" id="toast">Lien copié ✅</div>
+
+<script>
+/* ============ 1. UI de la page ============ */
+const $ = (s,c)=> (c||document).querySelector(s);
+const $$ = (s,c)=> Array.prototype.slice.call((c||document).querySelectorAll(s));
+$('#yr').textContent = new Date().getFullYear();
+
+const io = new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.15});
+$$('.reveal').forEach(el=>io.observe(el));
+
+/* Compteurs : chiffres RÉELS de l'établissement, lus sur /api/public/stats.
+   Pourquoi ne pas garder les valeurs écrites en dur : une page publicitaire qui
+   annonce 148 élèves alors que l'école en a 10 détruit la confiance dès le premier
+   regard, et un prospect le vérifie en une minute. Si l'API ne répond pas, on
+   laisse la valeur de repli du HTML — jamais un chiffre faux présenté comme vrai. */
+function animCount(el,to){
+  const t0=performance.now();
+  (function step(now){
+    const p=Math.min(1,(now-t0)/1400), v=Math.round(to*(1-Math.pow(1-p,3)));
+    el.textContent = v.toLocaleString('fr-FR');
+    if(p<1) requestAnimationFrame(step);
+  })(t0);
+}
+const cio = new IntersectionObserver((es)=>{es.forEach(e=>{
+  if(!e.isIntersecting) return; cio.unobserve(e.target);
+  animCount(e.target, +e.target.dataset.to);
+})},{threshold:.5});
+$$('.count').forEach(el=>cio.observe(el));
+
+fetch('/api/public/stats').then(r=>r.ok?r.json():null).then(d=>{
+  if(!d) return;
+  const map={students:d.students, courses:d.courses, teachers:d.teachers, levels:d.levels};
+  $$('.count').forEach(el=>{
+    const k=el.dataset.stat; if(!k || map[k]===undefined) return;
+    el.dataset.to=String(map[k]);
+  });
+}).catch(()=>{});
+
+const URL_SITE='https://rahma-academy.pages.dev/';
+const SHARE_TXT='Découvrez Rahma Academy : la plateforme qui gère élèves, présences, notes, bulletins PDF et mensualités de votre centre de formation.';
+$('#wa').href='https://wa.me/?text='+encodeURIComponent(SHARE_TXT+' '+URL_SITE);
+$('#fb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(URL_SITE);
+$('#copy').addEventListener('click',()=>{
+  navigator.clipboard.writeText(URL_SITE).then(()=>{
+    const t=$('#toast'); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000);
+  });
+});
+
+/* ============ 2. Moteur de la vidéo démonstrative ============ */
+const cv=$('#demoCanvas'), ctx=cv.getContext('2d');
+const sc=document.createElement('canvas'); sc.width=1280; sc.height=720;
+const g=sc.getContext('2d');
+const W=1280,H=720;
+
+/* Logo réel de l'établissement : dessiné dès qu'il est disponible, avec repli
+   typographique tant qu'il n'est pas chargé (aucun trou visuel au premier rendu). */
+const LOGO=new Image(); let LOGO_OK=false;
+LOGO.onload=()=>{LOGO_OK=true;};
+LOGO.src='/static/logo-rahma.png';
+function logoMark(c,x,y,size,r){
+  if(LOGO_OK){
+    c.save(); rr(c,x,y,size,size,r); c.clip();
+    c.drawImage(LOGO,x,y,size,size); c.restore();
+  } else {
+    box(c,x,y,size,size,r,'#1d4ed8',null);
+    tx(c,'R',x+size/2,y+size*0.72,size*0.5,'#fff',800,'center');
+  }
+}
+
+const SCENES=[
+ {id:'intro',  d:4, ch:'Intro',        sub:"Rahma Academy — toute la gestion de votre centre, en une seule plateforme.", ar:"منصة رحمة أكاديمي لتسيير مركز التكوين",
+  say:"Rahma Academy. Toute la gestion de votre centre de formation, dans une seule plateforme."},
+ {id:'login',  d:8, ch:'Connexion',    sub:"Un simple e-mail suffit : la plateforme sait où vous connecter.", ar:"اتصال بالبريد الإلكتروني فقط",
+  say:"Connectez-vous avec votre simple adresse e-mail. La plateforme vous ouvre le bon espace."},
+ {id:'eleves', d:9, ch:'Élèves',       sub:"Fiches élèves complètes avec photo — du 1AP au 4AS, sur les 3 cycles.", ar:"ملفات التلاميذ كاملة، من الأولى ابتدائي إلى الرابعة ثانوي",
+  say:"Chaque élève a sa fiche complète avec photo, du primaire au secondaire, sur les trois cycles."},
+ {id:'pres',   d:8, ch:'Présence',     sub:"Présence quotidienne, emploi du temps et calendrier scolaire.", ar:"متابعة يومية للحضور وجدول التوقيت",
+  say:"Enregistrez la présence du jour en quelques clics, et suivez l'emploi du temps de l'établissement."},
+ {id:'notes',  d:9, ch:'Notes & PDF',  sub:"Notes par trimestre, carnet de notation et bulletins PDF téléchargeables.", ar:"النقاط الفصلية وكشوف النقاط بصيغة PDF",
+  say:"Saisissez les notes par trimestre et générez les bulletins en PDF, prêts à imprimer."},
+ {id:'frais',  d:8, ch:'Frais',        sub:"Suivi des paiements, quittances Telegram et relances automatiques.", ar:"متابعة الدفعات ووصولات عبر تيليغرام",
+  say:"Suivez les mensualités, envoyez les quittances sur Telegram et laissez les relances se faire automatiquement."},
+ {id:'notif',  d:8, ch:'Notifications',sub:"Parents, élèves et enseignants informés : cours, examens, absences, notes.", ar:"إشعارات للأولياء والتلاميذ والأساتذة",
+  say:"Parents, élèves et enseignants reçoivent des notifications ciblées : cours, examens, absences et notes."},
+ {id:'cta',    d:6, ch:'Démarrer',     sub:"Créez votre établissement dès aujourd'hui sur rahma-academy.pages.dev", ar:"أنشئ مؤسستك الآن",
+  say:"Créez votre établissement dès aujourd'hui sur rahma academy point pages point dev."}
+];
+let acc=0; SCENES.forEach(s=>{s.start=acc; acc+=s.d;});
+const DUR=acc;
+
+const st={t:0,play:false,vert:false,voice:false,rec:false,last:-1};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=p=>1-Math.pow(1-clamp(p,0,1),3);
+const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+const F=(w,s)=>w+' '+s+"px 'Inter',system-ui,sans-serif";
+const FA=s=>"700 "+s+"px 'Noto Kufi Arabic',sans-serif";
+
+function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect){c.roundRect(x,y,w,h,r);}else{c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}}
+function box(c,x,y,w,h,r,fill,stroke){rr(c,x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke();}}
+function tx(c,s,x,y,size,color,weight,align,font){c.fillStyle=color||'#E8EFF9';c.font=font||F(weight||700,size);c.textAlign=align||'left';c.textBaseline='alphabetic';c.fillText(s,x,y);}
+function bg(c){
+  const gr=c.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#0B1526');gr.addColorStop(.55,'#0E1E33');gr.addColorStop(1,'#0A1A2A');
+  c.fillStyle=gr;c.fillRect(0,0,W,H);
+  const r=c.createRadialGradient(1050,120,20,1050,120,520);r.addColorStop(0,'rgba(29,78,216,.28)');r.addColorStop(1,'rgba(29,78,216,0)');
+  c.fillStyle=r;c.fillRect(0,0,W,H);
+  c.strokeStyle='rgba(255,255,255,.035)';c.lineWidth=1;
+  for(let x=0;x<W;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}
+  for(let y=0;y<H;y+=40){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
+}
+const MENU=['Élèves','Présence','Notes','Frais','Cours','Notifications'];
+function chrome(c,title,active){
+  box(c,50,44,1180,632,20,'#0F1B2D','rgba(255,255,255,.12)');
+  box(c,50,44,1180,46,20,'#132238',null); c.fillStyle='#132238';c.fillRect(50,74,1180,16);
+  ['#e11d48','#f59e0b','#3b82f6'].forEach((col,i)=>{c.beginPath();c.arc(76+i*20,67,5.5,0,7);c.fillStyle=col;c.fill();});
+  box(c,430,56,420,24,12,'rgba(255,255,255,.06)',null);
+  tx(c,'🔒 rahma-academy.pages.dev',640,73,13,'#9FB2CC',600,'center');
+  c.fillStyle='rgba(255,255,255,.04)';c.fillRect(50,90,210,586);
+  box(c,72,112,34,34,10,'#1d4ed8',null); tx(c,'R',89,136,19,'#04231C',800,'center');
+  tx(c,'RAHMA',116,127,14,'#E8EFF9',800); tx(c,'ACADEMY',116,143,11,'#9FB2CC',700);
+  MENU.forEach((m,i)=>{
+    const y=182+i*44, on=(m===active);
+    if(on) box(c,64,y-22,182,36,10,'rgba(29,78,216,.18)','rgba(29,78,216,.5)');
+    tx(c,m,80,y+2,14,on?'#3b82f6':'#9FB2CC',on?800:600);
+  });
+  tx(c,title,290,132,25,'#E8EFF9',800);
+  c.strokeStyle='rgba(255,255,255,.08)';c.beginPath();c.moveTo(290,150);c.lineTo(1200,150);c.stroke();
+}
+const ELEVES=[['Amine B.','7e année','#3b82f6'],['Yasmine K.','1AS','#38bdf8'],['Mehdi S.','4AP','#f59e0b'],['Lina B.','9e année','#A78BFA'],['Riad H.','2AS','#F472B6'],['Sara M.','6e année','#22D3EE']];
+function avatar(c,x,y,r,name,col,k){
+  const s=ease(k); if(s<=0)return;
+  c.save();c.globalAlpha=s;c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=col;c.fill();
+  tx(c,name.split(' ').map(w=>w[0]).join('').slice(0,2),x,y+5,r*.8,'#04231C',800,'center');c.restore();
+}
+
+/* --- Scènes --- */
+function sIntro(p){
+  bg(g);
+  const k=ease(seg(p,0,.45));
+  g.save();g.globalAlpha=k;
+  const s=90+18*k; logoMark(g,W/2-s/2,150-s/2+70,s,26);
+  tx(g,'RAHMA ACADEMY',W/2,330,58,'#E8EFF9',800,'center');
+  g.restore();
+  g.save();g.globalAlpha=ease(seg(p,.25,.6));
+  tx(g,'La gestion de votre centre de formation, simplifiée.',W/2,378,23,'#9FB2CC',600,'center');
+  g.restore();
+  const chips=['Primaire 1re → 6e','Base 7e → 9e','Secondaire 1re → 4e'];
+  chips.forEach((t,i)=>{
+    const k2=ease(seg(p,.4+i*.12,.72+i*.12)); if(k2<=0)return;
+    g.save();g.globalAlpha=k2;const w=270,x=W/2-420+i*290,y=428+22*(1-k2);
+    box(g,x,y,w,58,16,'rgba(255,255,255,.06)','rgba(29,78,216,.35)');
+    tx(g,t,x+w/2,y+36,17,'#3b82f6',800,'center');g.restore();
+  });
+  g.save();g.globalAlpha=ease(seg(p,.7,1));
+  tx(g,'منصة رحمة أكاديمي',W/2,524,26,'#f59e0b',700,'center',FA(26));g.restore();
+}
+function sLogin(p){
+  bg(g);
+  const k=ease(seg(p,0,.25));
+  g.save();g.globalAlpha=k;g.translate(0,20*(1-k));
+  box(g,340,96,600,486,24,'#101E33','rgba(255,255,255,.14)');
+  logoMark(g,600,146,80,80,22);
+  tx(g,'Accédez à votre espace',640,272,30,'#E8EFF9',800,'center');
+  tx(g,'Votre e-mail suffit : nous savons où vous connecter.',640,304,16,'#9FB2CC',600,'center');
+  const mail='direction@rahma-academy.tn';
+  const n=Math.round(mail.length*seg(p,.2,.6));
+  box(g,400,336,480,56,14,'rgba(255,255,255,.06)','rgba(255,255,255,.18)');
+  tx(g,mail.slice(0,n),424,371,18,'#E8EFF9',600);
+  if(n<mail.length && Math.floor(p*14)%2===0){const w=g.measureText(mail.slice(0,n)).width;g.fillStyle='#3b82f6';g.fillRect(426+w,352,2,26);}
+  const press=seg(p,.66,.74), done=p>.74;
+  box(g,400,412,480,56,14,done?'#3b82f6':'#1d4ed8',null);
+  tx(g,done?'✓  Espace Direction ouvert':'Continuer',640,447+(press>0&&press<1?2:0),19,'#04231C',800,'center');
+  ['Créer mon établissement',"J'ai le code de mon établissement",'QR Code inscription'].forEach((t,i)=>{
+    const k2=ease(seg(p,.3+i*.08,.6+i*.08));g.save();g.globalAlpha=k2;
+    box(g,400+i*160,492,150,40,12,'rgba(255,255,255,.05)','rgba(255,255,255,.14)');
+    tx(g,t,475+i*160,517,11,'#9FB2CC',700,'center');g.restore();
+  });
+  g.restore();
+}
+function sEleves(p){
+  bg(g);chrome(g,'Élèves inscrits','Élèves');
+  const stats=[[148,'Élèves'],[1142,'Cours'],[104,'Enseignants'],[13,'Niveaux']];
+  stats.forEach((s,i)=>{
+    const k=ease(seg(p,i*.05,.3+i*.05)); if(k<=0)return;
+    const x=290+i*230;g.save();g.globalAlpha=k;
+    box(g,x,172,210,84,14,'rgba(255,255,255,.05)','rgba(255,255,255,.1)');
+    tx(g,Math.round(s[0]*k).toLocaleString('fr-FR'),x+18,214,30,'#3b82f6',800);
+    tx(g,s[1],x+18,238,13,'#9FB2CC',600);g.restore();
+  });
+  box(g,290,278,640,44,12,'rgba(255,255,255,.05)','rgba(255,255,255,.1)');
+  tx(g,'🔍  Rechercher un élève…',308,306,14,'#9FB2CC',600);
+  const kb=ease(seg(p,.15,.35));g.save();g.globalAlpha=kb;
+  box(g,950,278,250,44,12,'#1d4ed8',null);tx(g,'+  Inscrire un élève',1075,306,15,'#04231C',800,'center');g.restore();
+  ELEVES.forEach((e,i)=>{
+    const k=ease(seg(p,.25+i*.08,.5+i*.08)); if(k<=0)return;
+    const y=330+i*48;g.save();g.globalAlpha=k;g.translate(18*(1-k),0);
+    box(g,290,y,640,42,12,'rgba(255,255,255,.04)',null);
+    avatar(g,316,y+21,14,e[0],e[2],1);
+    tx(g,e[0],344,y+27,15,'#E8EFF9',700);
+    box(g,790,y+9,120,24,12,'rgba(56,189,248,.15)',null);
+    tx(g,e[1],850,y+26,12,'#38bdf8',800,'center');
+    tx(g,'Fiche ▸',905,y+27,12,'#9FB2CC',700,'right');g.restore();
+  });
+  const kf=ease(seg(p,.6,.9));
+  if(kf>0){
+    g.save();g.globalAlpha=kf;g.translate(0,20*(1-kf));
+    box(g,950,330,250,262,16,'rgba(29,78,216,.08)','rgba(29,78,216,.35)');
+    avatar(g,1075,382,32,'Amine B.','#3b82f6',1);
+    tx(g,'Amine B.',1075,438,19,'#E8EFF9',800,'center');
+    tx(g,'7e année · Cycle base',1075,460,13,'#9FB2CC',600,'center');
+    ['📷 Photo de profil','👪 Contact parent','📊 Notes & présence','💳 Situation des frais'].forEach((t,i)=>{
+      tx(g,t,978,492+i*26,13,'#9FB2CC',600);
+    });
+    g.restore();
+  }
+}
+function sPres(p){
+  bg(g);chrome(g,'Présence du jour — Lundi','Présence');
+  tx(g,'6 classes · 148 élèves',290,178,14,'#9FB2CC',600);
+  const cols=12,rows=6;
+  for(let r=0;r<rows;r++){
+    const y=210+r*62;
+    tx(g,ELEVES[r][0],290,y+26,13,'#9FB2CC',600);
+    for(let c2=0;c2<cols;c2++){
+      const idx=r*cols+c2, k=ease(seg(p,.08+idx*.006,.2+idx*.006)); if(k<=0)continue;
+      const x=430+c2*36, absent=(idx===27), late=(idx===14||idx===46);
+      const col=absent?'rgba(225,29,72,.22)':late?'rgba(245,158,11,.22)':'rgba(29,78,216,.28)';
+      const bd=absent?'#e11d48':late?'#f59e0b':'#3b82f6';
+      g.save();g.globalAlpha=k;box(g,x,y,30,30,8,col,bd);
+      tx(g,absent?'✕':late?'R':'✓',x+15,y+21,14,bd,800,'center');g.restore();
+    }
+  }
+  const k=ease(seg(p,.55,.95));
+  box(g,900,210,300,220,16,'rgba(255,255,255,.05)','rgba(255,255,255,.1)');
+  tx(g,'Taux de présence',924,244,15,'#9FB2CC',700);
+  const val=Math.round(96*k);
+  g.lineCap='round';g.lineWidth=13;
+  g.beginPath();g.arc(1050,330,58,0,7);g.strokeStyle='rgba(255,255,255,.07)';g.stroke();
+  g.beginPath();g.arc(1050,330,58,-Math.PI/2,-Math.PI/2+Math.PI*2*(val/100));g.strokeStyle='#3b82f6';g.stroke();
+  tx(g,val+' %',1050,340,30,'#E8EFF9',800,'center');
+  tx(g,'142 présents · 6 absents',1050,410,13,'#9FB2CC',600,'center');
+  box(g,900,442,300,158,16,'rgba(255,255,255,.05)','rgba(255,255,255,.1)');
+  tx(g,'Emploi du temps',924,474,15,'#9FB2CC',700);
+  ['08:00  Mathématiques','10:00  Physique','13:00  Français'].forEach((t,i)=>{
+    const k2=ease(seg(p,.6+i*.08,.85+i*.08));g.save();g.globalAlpha=k2;
+    box(g,924,488+i*36,252,30,9,'rgba(56,189,248,.12)',null);
+    tx(g,t,938,508+i*36,13,'#38bdf8',700);g.restore();
+  });
+}
+function sNotes(p){
+  bg(g);chrome(g,'Notes & bulletins — Trimestre 1','Notes');
+  const mat=[['Mathématiques',14,16],['Physique',13,15],['Français',12,14],['Arabe',16,17],['Histoire-Géo',15,13]];
+  tx(g,'Matière',300,192,13,'#9FB2CC',700);tx(g,'Devoir',640,192,13,'#9FB2CC',700,'center');
+  tx(g,'Composition',760,192,13,'#9FB2CC',700,'center');tx(g,'Moyenne',880,192,13,'#9FB2CC',700,'center');
+  mat.forEach((m,i)=>{
+    const k=ease(seg(p,.05+i*.09,.3+i*.09)); if(k<=0)return;
+    const y=210+i*60;g.save();g.globalAlpha=k;
+    box(g,290,y,650,50,12,'rgba(255,255,255,.04)',null);
+    tx(g,m[0],308,y+31,15,'#E8EFF9',700);
+    [m[1],m[2]].forEach((v,j)=>{
+      const kv=ease(seg(p,.18+i*.09+j*.05,.42+i*.09+j*.05));
+      tx(g,(v*kv).toFixed(2).replace('.',','),640+j*120,y+31,16,'#38bdf8',800,'center');
+    });
+    const km=ease(seg(p,.3+i*.09,.55+i*.09));
+    tx(g,((m[1]+m[2])/2*km).toFixed(2).replace('.',','),880,y+31,17,'#3b82f6',800,'center');
+    g.restore();
+  });
+  const kg=ease(seg(p,.5,.75));
+  box(g,290,522,650,86,14,'rgba(29,78,216,.14)','rgba(29,78,216,.4)');
+  tx(g,'Moyenne générale',312,556,15,'#9FB2CC',700);
+  tx(g,(14.75*kg).toFixed(2).replace('.',',')+' / 20',312,590,30,'#3b82f6',800);
+  tx(g,'Rang : 3e / 32',920,575,15,'#9FB2CC',700,'right');
+  const kp=ease(seg(p,.6,1));
+  if(kp>0){
+    g.save();g.globalAlpha=kp;g.translate(0,40*(1-kp));
+    box(g,970,196,230,300,14,'#F7FAFC',null);
+    tx(g,'BULLETIN · T1',1085,232,15,'#0B1220',800,'center');
+    tx(g,'Amine B. — 7e année',1085,254,11,'#475569',600,'center');
+    for(let i=0;i<7;i++){g.fillStyle='#CBD5E1';g.fillRect(994,272+i*22,182*(i%2?.7:1),7);}
+    box(g,994,432,182,36,8,'#1d4ed8',null);
+    tx(g,'Moyenne 14,75',1085,456,14,'#04231C',800,'center');
+    g.restore();
+    const kd=ease(seg(p,.8,1));g.save();g.globalAlpha=kd;
+    box(g,970,516,230,52,12,'#1d4ed8',null);
+    tx(g,'⬇  Bulletin PDF',1085,548,16,'#04231C',800,'center');g.restore();
+  }
+}
+function sFrais(p){
+  bg(g);chrome(g,'Frais & mensualités','Frais');
+  const mois=[['Octobre',true],['Novembre',true],['Décembre',true],['Janvier',false],['Février',false]];
+  mois.forEach((m,i)=>{
+    const k=ease(seg(p,.05+i*.08,.3+i*.08)); if(k<=0)return;
+    const y=182+i*62;g.save();g.globalAlpha=k;
+    box(g,290,y,600,52,12,'rgba(255,255,255,.04)',null);
+    tx(g,m[0]+' · 350 DT',310,y+32,15,'#E8EFF9',700);
+    box(g,740,y+12,130,28,14,m[1]?'rgba(29,78,216,.2)':'rgba(245,158,11,.18)',null);
+    tx(g,m[1]?'Payé ✓':'En attente',805,y+31,12,m[1]?'#3b82f6':'#f59e0b',800,'center');
+    g.restore();
+  });
+  const k=ease(seg(p,.4,.8));
+  box(g,290,496,600,104,14,'rgba(255,255,255,.05)','rgba(255,255,255,.1)');
+  tx(g,'Taux de recouvrement',310,528,14,'#9FB2CC',700);
+  tx(g,Math.round(82*k)+' %',870,528,16,'#3b82f6',800,'right');
+  box(g,310,542,560,14,7,'rgba(255,255,255,.08)',null);
+  box(g,310,542,560*.82*k,14,7,'#1d4ed8',null);
+  tx(g,'Relances automatiques activées',310,582,13,'#9FB2CC',600);
+  const kt=ease(seg(p,.55,.9));
+  if(kt>0){
+    g.save();g.globalAlpha=kt;g.translate(30*(1-kt),0);
+    box(g,920,200,280,150,16,'rgba(56,189,248,.12)','rgba(56,189,248,.4)');
+    tx(g,'✈  Telegram',944,232,15,'#38bdf8',800);
+    tx(g,'Quittance envoyée au parent',944,258,13,'#9FB2CC',600);
+    box(g,944,272,232,58,10,'rgba(255,255,255,.07)',null);
+    tx(g,'🧾 Reçu · Décembre',958,296,13,'#E8EFF9',700);
+    tx(g,'350 DT — Payé ✅',958,318,13,'#3b82f6',700);
+    g.restore();
+    const kr=ease(seg(p,.72,1));g.save();g.globalAlpha=kr;
+    box(g,920,380,280,120,16,'rgba(245,158,11,.1)','rgba(245,158,11,.35)');
+    tx(g,'🔁 Relance automatique',944,412,14,'#f59e0b',800);
+    tx(g,'2 mensualités en attente',944,438,13,'#9FB2CC',600);
+    tx(g,'Rappel envoyé aux parents',944,466,13,'#9FB2CC',600);
+    g.restore();
+  }
+}
+function sNotif(p){
+  bg(g);
+  box(g,120,60,330,545,34,'#0F1B2D','rgba(255,255,255,.16)');
+  box(g,235,76,100,16,8,'#0B1220',null);
+  tx(g,'Espace parent',285,128,17,'#E8EFF9',800,'center');
+  const notes=[['📊','Nouvelle note','Mathématiques : 15/20','#3b82f6'],
+               ['⚠️','Absence signalée','Séance de physique · 10h','#f59e0b'],
+               ['📝','Examen trimestriel','Dimanche 9h00 · Salle 3','#38bdf8'],
+               ['📚','Nouveau cours PDF','Chapitre 4 — Fractions','#A78BFA']];
+  notes.forEach((n,i)=>{
+    const k=ease(seg(p,.08+i*.14,.34+i*.14)); if(k<=0)return;
+    const y=152+i*106;g.save();g.globalAlpha=k;g.translate(0,26*(1-k));
+    box(g,144,y,282,92,14,'rgba(255,255,255,.06)','rgba(255,255,255,.1)');
+    tx(g,n[0],166,y+34,20,n[3],700);
+    tx(g,n[1],200,y+32,14,'#E8EFF9',800);
+    tx(g,n[2],166,y+60,12,'#9FB2CC',600);
+    tx(g,'à l\'instant',166,y+82,11,n[3],700);g.restore();
+  });
+  tx(g,'Notifications ciblées',560,180,34,'#E8EFF9',800);
+  tx(g,'Chacun reçoit ce qui le concerne.',560,216,18,'#9FB2CC',600);
+  const roles=[['👪','Parents','absences, notes, frais'],['🎒','Élèves','cours, examens, résultats'],['🧑‍🏫','Enseignants','emploi du temps, événements']];
+  roles.forEach((r,i)=>{
+    const k=ease(seg(p,.25+i*.14,.55+i*.14)); if(k<=0)return;
+    const y=252+i*116;g.save();g.globalAlpha=k;g.translate(30*(1-k),0);
+    box(g,560,y,620,98,16,'rgba(255,255,255,.05)','rgba(29,78,216,.3)');
+    tx(g,r[0],596,y+58,30,'#3b82f6',700);
+    tx(g,r[1],650,y+44,20,'#E8EFF9',800);
+    tx(g,r[2],650,y+72,14,'#9FB2CC',600);
+    const pulse=(Math.sin((p*6+i)*2)+1)/2;
+    g.beginPath();g.arc(1140,y+49,7+3*pulse,0,7);g.fillStyle='rgba(59,130,246,'+(.35+.5*pulse)+')';g.fill();
+    g.restore();
+  });
+}
+function sCta(p){
+  bg(g);
+  const k=ease(seg(p,0,.35));
+  g.save();g.globalAlpha=k;
+  logoMark(g,W/2-42,64,84,84,22);
+  tx(g,'Créez votre établissement',W/2,214,46,'#E8EFF9',800,'center');
+  tx(g,'en quelques minutes, depuis votre navigateur.',W/2,252,21,'#9FB2CC',600,'center');
+  g.restore();
+  const k2=ease(seg(p,.25,.6));g.save();g.globalAlpha=k2;
+  box(g,W/2-300,288,600,62,31,'rgba(29,78,216,.15)','rgba(29,78,216,.55)');
+  tx(g,'rahma-academy.pages.dev',W/2,328,27,'#3b82f6',800,'center');g.restore();
+  ['🚀 Créer mon établissement','📲 Inscrire un élève','🔑 Code établissement'].forEach((t,i)=>{
+    const k3=ease(seg(p,.4+i*.1,.7+i*.1)); if(k3<=0)return;
+    g.save();g.globalAlpha=k3;const w=300,x=W/2-465+i*315,y=382+18*(1-k3);
+    box(g,x,y,w,60,16,i===0?'#1d4ed8':'rgba(255,255,255,.06)',i===0?null:'rgba(255,255,255,.16)');
+    tx(g,t,x+w/2,y+38,17,i===0?'#04231C':'#E8EFF9',800,'center');g.restore();
+  });
+  g.save();g.globalAlpha=ease(seg(p,.6,1));
+  tx(g,'Élèves · Présence · Notes · Bulletins PDF · Frais · Notifications',W/2,492,17,'#9FB2CC',600,'center');
+  tx(g,'رحمة أكاديمي — سجّل مؤسستك الآن',W/2,530,24,'#f59e0b',700,'center',FA(24));
+  g.restore();
+}
+const DRAW={intro:sIntro,login:sLogin,eleves:sEleves,pres:sPres,notes:sNotes,frais:sFrais,notif:sNotif,cta:sCta};
+
+/* --- Composition (16:9 ou 9:16) + sous-titres --- */
+function wrapText(c,text,maxW,size,font){
+  c.font=font||F(700,size);
+  const words=text.split(' '),lines=[];let cur='';
+  words.forEach(w=>{
+    const test=cur?cur+' '+w:w;
+    if(c.measureText(test).width>maxW && cur){lines.push(cur);cur=w;}else{cur=test;}
+  });
+  if(cur)lines.push(cur);return lines;
+}
+function compose(i,p){
+  const s=SCENES[i];
+  if(st.vert){
+    if(cv.width!==720){cv.width=720;cv.height=1280;}
+    const gr=ctx.createLinearGradient(0,0,720,1280);gr.addColorStop(0,'#0B1526');gr.addColorStop(1,'#0A1A2A');
+    ctx.fillStyle=gr;ctx.fillRect(0,0,720,1280);
+    const r=ctx.createRadialGradient(360,180,20,360,180,520);r.addColorStop(0,'rgba(29,78,216,.25)');r.addColorStop(1,'rgba(29,78,216,0)');
+    ctx.fillStyle=r;ctx.fillRect(0,0,720,600);
+    logoMark(ctx,310,60,100,100,26);
+    tx(ctx,'RAHMA ACADEMY',360,214,38,'#E8EFF9',800,'center');
+    tx(ctx,'Gérez votre centre de formation',360,252,20,'#9FB2CC',600,'center');
+    ctx.save();rr(ctx,20,300,680,383,18);ctx.clip();ctx.drawImage(sc,20,300,680,383);ctx.restore();
+    box(ctx,20,300,680,383,18,null,'rgba(255,255,255,.14)');
+    const lines=wrapText(ctx,s.sub,640,25);
+    lines.forEach((l,k)=>tx(ctx,l,360,750+k*36,25,'#E8EFF9',800,'center'));
+    tx(ctx,s.ar,360,750+lines.length*36+40,24,'#f59e0b',700,'center',FA(24));
+    box(ctx,60,1010,600,70,35,'#1d4ed8',null);
+    tx(ctx,'Créez votre établissement',360,1054,25,'#04231C',800,'center');
+    tx(ctx,'rahma-academy.pages.dev',360,1130,26,'#3b82f6',800,'center');
+    tx(ctx,'Élèves · Présence · Notes · PDF · Frais',360,1180,17,'#9FB2CC',600,'center');
+  }else{
+    if(cv.width!==1280){cv.width=1280;cv.height=720;}
+    ctx.drawImage(sc,0,0);
+    const grd=ctx.createLinearGradient(0,600,0,720);grd.addColorStop(0,'rgba(6,12,22,0)');grd.addColorStop(.5,'rgba(6,12,22,.9)');grd.addColorStop(1,'rgba(6,12,22,.98)');
+    ctx.fillStyle=grd;ctx.fillRect(0,600,1280,120);
+    tx(ctx,s.sub,640,668,24,'#E8EFF9',800,'center');
+    tx(ctx,s.ar,640,702,20,'#f59e0b',700,'center',FA(20));
+    box(ctx,40,40,150,36,18,'rgba(0,0,0,.45)','rgba(255,255,255,.15)');
+    tx(ctx,'● DÉMO',115,64,14,'#3b82f6',800,'center');
+  }
+  ctx.fillStyle='#1d4ed8';ctx.fillRect(0,cv.height-5,cv.width*(st.t/DUR),5);
+}
+function sceneAt(t){let i=0;for(let k=0;k<SCENES.length;k++){if(t>=SCENES[k].start)i=k;}return i;}
+function render(){
+  const i=sceneAt(st.t), s=SCENES[i], p=clamp((st.t-s.start)/s.d,0,1);
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
+  DRAW[s.id](p);
+  compose(i,p);
+  $('#seek').value=st.t.toFixed(1);
+  $('#time').textContent=fmt(st.t)+' / '+fmt(DUR);
+  $$('.ch').forEach((b,k)=>b.classList.toggle('on',k===i));
+  if(i!==st.last){st.last=i;speak(s.say);}
+}
+function fmt(s){const m=Math.floor(s/60),r=Math.floor(s%60);return m+':'+(r<10?'0':'')+r;}
+function speak(text){
+  if(!st.voice||!st.play||!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='fr-FR';u.rate=1.03;u.pitch=1;
+  const v=speechSynthesis.getVoices().filter(vv=>vv.lang.indexOf('fr')===0)[0];
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+let prev=0;
+function loop(now){
+  if(st.play){
+    const dt=Math.min(.05,(now-prev)/1000);prev=now;
+    st.t+=dt;
+    if(st.t>=DUR){st.t=DUR;setPlay(false);if(st.rec)stopRec();}
+    render();
+    if(st.rec)$('#dl').textContent='⏺ Enregistrement… '+Math.round(st.t/DUR*100)+' %';
+  }else{prev=now;}
+  requestAnimationFrame(loop);
+}
+function setPlay(v){
+  st.play=v;$('#play').textContent=v?'❚❚':'▶';$('#bigplay').classList.toggle('hide',v);
+  if(!v&&window.speechSynthesis)speechSynthesis.cancel();
+  if(v){prev=performance.now();if(st.t>=DUR)st.t=0;}
+}
+cv.addEventListener('click',()=>setPlay(!st.play));
+$('#play').addEventListener('click',()=>setPlay(!st.play));
+$('#bigplay').addEventListener('click',()=>setPlay(true));
+$('#restart').addEventListener('click',()=>{st.t=0;st.last=-1;render();setPlay(true);});
+$('#seek').addEventListener('input',e=>{st.t=+e.target.value;st.last=-1;if(window.speechSynthesis)speechSynthesis.cancel();render();});
+$('#voice').addEventListener('click',e=>{
+  st.voice=!st.voice;e.currentTarget.classList.toggle('on',st.voice);
+  e.currentTarget.textContent=st.voice?'🔊':'🔇';
+  if(!st.voice&&window.speechSynthesis)speechSynthesis.cancel();else speak(SCENES[sceneAt(st.t)].say);
+});
+$('#ratio').addEventListener('click',e=>{
+  if(st.rec)return;
+  st.vert=!st.vert;e.currentTarget.classList.toggle('on',st.vert);
+  $('#stage').classList.toggle('vert',st.vert);render();
+});
+$('#full').addEventListener('click',()=>{const s=$('#stage');if(s.requestFullscreen)s.requestFullscreen();});
+SCENES.forEach((s,i)=>{
+  const b=document.createElement('button');b.className='ch';b.textContent=s.ch;
+  b.addEventListener('click',()=>{st.t=s.start;st.last=-1;render();setPlay(true);});
+  $('#chapters').appendChild(b);
+  const li=document.createElement('li');
+  li.innerHTML='<b>'+fmt(s.start)+' → '+fmt(s.start+s.d)+' · '+s.ch+'</b> — '+s.say;
+  $('#script').appendChild(li);
+});
+$('#seek').max=DUR;
+
+/* --- Export vidéo réelle (MediaRecorder) --- */
+let recorder=null,chunks=[];
+function stopRec(){if(recorder&&recorder.state!=='inactive')recorder.stop();}
+$('#dl').addEventListener('click',()=>{
+  if(st.rec)return;
+  if(!window.MediaRecorder||!cv.captureStream){alert("Votre navigateur ne permet pas l'export vidéo. Utilisez Chrome ou Edge sur ordinateur.");return;}
+  const types=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  let mime='';for(const t of types){if(MediaRecorder.isTypeSupported(t)){mime=t;break;}}
+  if(!mime){alert('Export non supporté par ce navigateur.');return;}
+  chunks=[];
+  recorder=new MediaRecorder(cv.captureStream(30),{mimeType:mime,videoBitsPerSecond:6000000});
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  recorder.onstop=()=>{
+    st.rec=false;$('#dl').textContent='⬇ Télécharger la vidéo (WebM)';
+    const blob=new Blob(chunks,{type:'video/webm'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='rahma-academy-demo-'+(st.vert?'vertical':'paysage')+'.webm';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  };
+  st.rec=true;st.t=0;st.last=-1;recorder.start(200);setPlay(true);
+  $('#dl').textContent='⏺ Enregistrement… 0 %';
+});
+
+$('#png').addEventListener('click',()=>{
+  const a=document.createElement('a');a.href=cv.toDataURL('image/png');
+  a.download='rahma-academy-affiche.png';document.body.appendChild(a);a.click();a.remove();
+});
+
+/* --- Démarrage --- */
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{
+  render();requestAnimationFrame(loop);
+  if(!reduce){
+    const vio=new IntersectionObserver(es=>{es.forEach(e=>{
+      if(e.isIntersecting&&!st.play&&st.t<DUR&&!st.rec)setPlay(true);
+      else if(!e.isIntersecting&&st.play&&!st.rec)setPlay(false);
+    })},{threshold:.4});
+    vio.observe($('#stage'));
+  }
+});
+</script>
+</body>
+</html>

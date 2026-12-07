@@ -9,6 +9,11 @@ import { getSettings, sb } from '../lib/supabase'
 import { currentTenant, loadTenant, resolveTenant, tenantCtx, tenantSlug } from '../lib/tenant'
 import { escapeHtml, slugOk } from '../lib/utils'
 import type { Bindings } from '../types/bindings'
+// Page publicitaire autonome (F85). Importée en texte brut : le fichier HTML est
+// servi tel quel par le Worker, ce qui évite de dépendre du routage des assets
+// statiques (le Worker intercepte `/*`, un fichier posé dans `public/` ne serait
+// jamais atteint). `?raw` est fourni par Vite et survit à la compilation.
+import PUB_PAGE from '../pub-page.html?raw'
 
 const app = new Hono<{ Bindings: Bindings }>()
 
@@ -135,6 +140,16 @@ app.get('/api/public/receipt/:id', async (c) => {
   if (fee.status !== 'paid') return c.json({ error: 'Ce frais n\'est pas encore payé' }, 400)
   const school = await getSettings(c.env, 'school')
   return c.json({ fee, school })
+})
+
+// F85 : page publicitaire autonome avec vidéo de démonstration animée.
+// Servie par le Worker (`/pub`), jamais par les assets statiques : le Worker
+// intercepte `/*`, donc un fichier déposé dans `public/` ne serait pas atteint.
+// Page purement publique — aucune donnée d'établissement, aucun cookie lu.
+app.get('/pub', (c) => {
+  c.header('Content-Type', 'text/html; charset=utf-8')
+  c.header('Cache-Control', 'public, max-age=300')
+  return c.body(PUB_PAGE)
 })
 
 // F60 : page publique d'authentification d'un document (code imprimé en pied de page ou fichier à vérifier)

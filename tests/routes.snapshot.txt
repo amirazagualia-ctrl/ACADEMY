@@ -123,6 +123,7 @@ get /manifest-rafiq.json
 get /manifest.json
 get /mentions-legales
 get /paiement/retour
+get /pub
 get /quittance/:id
 get /rafiq
 get /securite
