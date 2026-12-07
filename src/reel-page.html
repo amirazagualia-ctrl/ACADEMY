@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rahma Academy — Démo 9:16 (WhatsApp, Reels, TikTok)</title>
+<meta name="description" content="Version verticale 1080×1920 de la démonstration Rahma Academy, prête pour le statut WhatsApp, Instagram Reels et TikTok. Export HD ou 2K.">
+<meta name="theme-color" content="#000612">
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/favicon.png">
+<link rel="apple-touch-icon" href="/static/logo-rahma.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rahma Academy — Démo verticale 9:16">
+<meta property="og:description" content="60 secondes, format 1080×1920, pour le statut WhatsApp et les Reels.">
+<meta property="og:image" content="https://rahma-academy.pages.dev/static/logo-rahma.png">
+<meta property="og:site_name" content="Rahma Academy">
+<meta property="og:url" content="https://rahma-academy.pages.dev/reel">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000612; --card:#0b1f3a; --line:rgba(255,255,255,.10);
+  --txt:#E8EFF9; --mut:#9FB2CC; --em:#1d4ed8; --em2:#3b82f6; --gold:#f59e0b; --sky:#38bdf8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.ar{font-family:'Noto Kufi Arabic',sans-serif;direction:rtl}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(0,6,18,.86);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;height:66px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.4px}
+.brandlogo{height:40px;width:40px;object-fit:contain;display:block}
+.brandname{display:flex;flex-direction:column;line-height:1.05;letter-spacing:.06em;font-size:15px}
+.brandname-2{color:var(--gold);font-size:11px;letter-spacing:.22em}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:999px;font-weight:800;border:1px solid transparent;cursor:pointer;font-size:14px;font-family:inherit;transition:.2s}
+.btn-p{background:linear-gradient(135deg,var(--gold),#d97706);color:#1a1206;box-shadow:0 10px 28px rgba(245,158,11,.28)}
+.btn-p:hover{transform:translateY(-2px)}
+.btn-g{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--txt)}
+.btn-g:hover{background:rgba(255,255,255,.12)}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.12;margin:26px 0 8px;font-weight:800;letter-spacing:-.6px}
+.grad{background:linear-gradient(120deg,var(--em2),var(--sky) 60%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);font-size:15.5px;max-width:660px;margin:0 0 4px}
+.layout{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:26px;align-items:start;margin:26px 0 40px}
+.player{background:linear-gradient(160deg,#101E33,#0B1526);border:1px solid var(--line);border-radius:22px;padding:12px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#08101C;display:grid;place-items:center;cursor:pointer}
+#demoCanvas{display:block;width:100%;height:auto;max-height:min(78vh,720px);margin:0 auto}
+.realvideo{display:block;width:100%;height:auto;max-height:min(78vh,720px);background:#000;border-radius:14px;margin:0 auto}
+.bigplay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,12,22,.42);border:0;cursor:pointer;color:#fff}
+.bigplay span{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#d97706);display:grid;place-items:center;font-size:27px;color:#1a1206;box-shadow:0 14px 36px rgba(245,158,11,.45)}
+.bigplay.hide{display:none}
+.bar{display:flex;align-items:center;gap:9px;margin-top:11px;flex-wrap:wrap}
+.ib{width:38px;height:38px;flex:none;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--txt);cursor:pointer;font-size:15px;display:grid;place-items:center;transition:.2s}
+.ib:hover{background:rgba(29,78,216,.2);border-color:rgba(29,78,216,.5)}
+.ib.on{background:rgba(29,78,216,.25);border-color:var(--em);color:var(--em2)}
+.ib.qual{width:auto;padding:0 9px;font-weight:800;font-size:12.5px;font-family:inherit;color:var(--txt)}
+.ib.qual option{background:#101E33;color:var(--txt)}
+#seek{flex:1;min-width:110px;accent-color:var(--em);height:6px}
+.time{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--mut);min-width:84px;text-align:center}
+.chapters{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ch{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.ch.on{background:rgba(29,78,216,.18);border-color:var(--em);color:var(--em2)}
+.side{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h2{margin:0 0 8px;font-size:16px;font-weight:800}
+.card p,.card li{color:var(--mut);font-size:13.6px;margin:0 0 6px}
+.card ul{margin:8px 0 0;padding-left:18px}
+.card code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;font-size:12.5px;color:var(--sky)}
+.tools{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px}
+.pnote{font-size:12.2px;color:var(--mut);text-align:center;margin:10px 0 0}
+.pnote-real{display:none;font-size:12.2px;color:var(--mut);text-align:center;margin:10px 0 0}
+.player.real .bar,.player.real .chapters{display:none}
+.player.real .pnote-real{display:block}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:12px}
+summary{cursor:pointer;font-weight:800;font-size:13.6px}
+details ol{color:var(--mut);font-size:13.4px;padding-left:20px;margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,130%);background:var(--em);color:#fff;font-weight:800;padding:11px 19px;border-radius:999px;z-index:99;transition:.35s;font-size:13.5px}
+.toast.show{transform:translate(-50%,0)}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:13px;margin-top:26px}
+.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.stage{margin:0 auto;max-width:420px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="https://rahma-academy.pages.dev/"><img class="brandlogo" src="/static/logo-rahma.png" alt="Rahma Academy" width="40" height="40"><span class="brandname">RAHMA<span class="brandname-2">ACADEMY</span></span></a>
+    <a class="btn btn-g" href="/pub">← Page publicitaire</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Démo <span class="grad">9:16</span> — WhatsApp, Reels, TikTok</h1>
+  <p class="lead">Cadrage vertical natif <b>1080 × 1920</b> : rien n'est rogné, rien n'est étiré. Même déroulé que la version paysage — connexion, élèves, présence, notes et bulletins PDF, mensualités, notifications — avec sous-titres bilingues intégrés, lisibles sans le son.</p>
+
+  <div class="layout">
+    <!-- ================= LECTEUR VERTICAL ================= -->
+    <section class="player" id="player" aria-label="Lecteur de la démonstration verticale">
+      <div class="stage vert" id="stage">
+        <video id="realVideo" class="realvideo" playsinline controls preload="none" hidden></video>
+        <canvas id="demoCanvas" width="1080" height="1920" aria-label="Démonstration verticale animée de Rahma Academy"></canvas>
+        <button class="bigplay" id="bigplay" aria-label="Lire la démonstration"><span>▶</span></button>
+      </div>
+      <div class="bar">
+        <button class="ib" id="play" aria-label="Lecture / pause">▶</button>
+        <button class="ib" id="restart" aria-label="Recommencer">⟲</button>
+        <input id="seek" type="range" min="0" max="60" step="0.1" value="0" aria-label="Position de la vidéo">
+        <span class="time" id="time">0:00 / 1:00</span>
+        <button class="ib" id="voice" aria-label="Activer la voix off">🔊</button>
+        <select id="qual" class="ib qual" aria-label="Qualité d'export" title="Qualité d'export">
+          <option value="hd">HD</option>
+          <option value="2k" selected>2K</option>
+        </select>
+        <button class="ib" id="full" aria-label="Plein écran">⛶</button>
+      </div>
+      <div class="chapters" id="chapters"></div>
+      <p class="pnote">1080×1920 (HD) ou 1440×2560 (2K). Pendant l'export, gardez cet onglet au premier plan.</p>
+      <p class="pnote-real">Vidéo officielle Rahma Academy au format vertical.</p>
+    </section>
+
+    <!-- ================= MODE D'EMPLOI ================= -->
+    <aside class="side">
+      <div class="card">
+        <h2>Exporter et publier</h2>
+        <div class="tools">
+          <button class="btn btn-p" id="dl">⬇ Exporter la vidéo</button>
+          <button class="btn btn-g" id="png">🖼 Affiche (PNG)</button>
+          <a class="btn btn-p" id="dlmp4" hidden download>Télécharger le MP4 officiel</a>
+        </div>
+        <p style="margin-top:12px">Le fichier produit est un <code>.webm</code> de 60 s. Si votre téléphone ou l'application refuse ce conteneur, convertissez-le une fois en MP4 H.264 : c'est le seul format accepté partout.</p>
+      </div>
+
+      <div class="card">
+        <h2>Spécifications à respecter</h2>
+        <ul>
+          <li><b>Format</b> : 9:16, 1080×1920 minimum (1440×2560 pour le 2K).</li>
+          <li><b>Statut WhatsApp</b> : vidéo de 60 s maximum, son souvent coupé — les sous-titres portent le message.</li>
+          <li><b>Instagram / Facebook Reels</b> : jusqu'à 90 s, zone sûre de 250 px en haut et 420 px en bas (interface par-dessus l'image).</li>
+          <li><b>TikTok</b> : mêmes proportions, texte éloigné des bords droit et bas.</li>
+          <li><b>Codec</b> : H.264 + AAC, débit 8 à 12 Mb/s pour rester net après recompression.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Partager la page</h2>
+        <div class="tools">
+          <a class="btn btn-g" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn btn-g" id="fb" target="_blank" rel="noopener">Facebook</a>
+          <button class="btn btn-g" id="copy">🔗 Copier le lien</button>
+        </div>
+        <p style="margin-top:10px">Le lien de cette page s'ouvre directement en 9:16 : utile pour montrer la démo à un prospect sur son téléphone.</p>
+      </div>
+
+      <details>
+        <summary>📝 Script voix off (femme, ~30 ans) et découpage des plans</summary>
+        <ol id="script"></ol>
+        <p style="font-size:12.5px;margin-top:8px">Chaque réplique dure moins longtemps que son plan : le silence restant laisse respirer l'image. Une voix posée, sans emphase publicitaire, correspond mieux à un discours d'établissement scolaire.</p>
+      </details>
+    </aside>
+  </div>
+</main>
+
+<footer><div class="wrap foot">
+  <span>© <span id="yr"></span> Rahma Academy — Plateforme de gestion d'un centre de formation.</span>
+  <a href="https://rahma-academy.pages.dev/" style="color:var(--em2);font-weight:700">rahma-academy.pages.dev ↗</a>
+</div></footer>
+
+<div class="toast" id="toast">Lien copié</div>
+
+<script>
+/* Cette page a besoin de ses propres réglages avant le moteur. */
+(function(){
+  var y=document.getElementById('yr'); if(y) y.textContent=new Date().getFullYear();
+  var URL_SITE='https://rahma-academy.pages.dev/reel';
+  var SHARE='Découvrez Rahma Academy en 60 secondes : élèves, présences, notes, bulletins PDF et mensualités de votre centre de formation.';
+  var wa=document.getElementById('wa'); if(wa) wa.href='https://wa.me/?text='+encodeURIComponent(SHARE+' '+URL_SITE);
+  var fb=document.getElementById('fb'); if(fb) fb.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(URL_SITE);
+  var cp=document.getElementById('copy');
+  if(cp) cp.addEventListener('click',function(){
+    navigator.clipboard.writeText(URL_SITE).then(function(){
+      var t=document.getElementById('toast'); if(!t) return;
+      t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},2000);
+    });
+  });
+})();
+</script>
+<!--PUB_SETUP-->
+<script src="/static/pub-engine.js"></script>
+</body>
+</html>

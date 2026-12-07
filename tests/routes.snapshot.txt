@@ -126,6 +126,7 @@ get /paiement/retour
 get /pub
 get /quittance/:id
 get /rafiq
+get /reel
 get /securite
 get /sous-traitance
 get /verifier/:code?

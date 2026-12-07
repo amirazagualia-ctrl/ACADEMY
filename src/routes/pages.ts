@@ -14,6 +14,9 @@ import type { Bindings } from '../types/bindings'
 // statiques (le Worker intercepte `/*`, un fichier posé dans `public/` ne serait
 // jamais atteint). `?raw` est fourni par Vite et survit à la compilation.
 import PUB_PAGE from '../pub-page.html?raw'
+// F86 : version verticale 9:16 (statut WhatsApp, Reels, TikTok). Même moteur que
+// la page paysage, cadrage composé nativement en 1080×1920.
+import REEL_PAGE from '../reel-page.html?raw'
 
 const app = new Hono<{ Bindings: Bindings }>()
 
@@ -146,10 +149,49 @@ app.get('/api/public/receipt/:id', async (c) => {
 // Servie par le Worker (`/pub`), jamais par les assets statiques : le Worker
 // intercepte `/*`, donc un fichier déposé dans `public/` ne serait pas atteint.
 // Page purement publique — aucune donnée d'établissement, aucun cookie lu.
+//
+// F86 : deux pages (16:9 et 9:16) partagent le même moteur `/static/pub-engine.js`.
+// Le Worker injecte `PUB_SETUP` AVANT le moteur : c'est là, et nulle part ailleurs,
+// qu'on indique où se trouve la vraie vidéo tournée et la voix off enregistrée.
+// Tant que ces variables d'environnement sont vides, la page reste sur l'animation
+// canvas et la synchrophrase du navigateur, sans aucune requête vers un fichier
+// inexistant (un 404 dans la console ferait douter de la fiabilité du site).
+const PUB_VOICE_SCENES = ['intro', 'login', 'eleves', 'pres', 'notes', 'frais', 'notif', 'cta']
+
+function pubSetup(env: Bindings, vert: boolean): string {
+  const videoH = (env as any).PUB_VIDEO_16X9 || ''
+  const videoV = (env as any).PUB_VIDEO_9X16 || ''
+  const poster = (env as any).PUB_VIDEO_POSTER || ''
+  const voiceBase = (env as any).PUB_VOICE_BASE || ''
+  // La voix n'est déclarée que si une base d'URL est fournie : sinon on ne
+  // fabrique pas huit chemins qui renverraient 404.
+  const voice = voiceBase
+    ? PUB_VOICE_SCENES.map((scene) => ({ scene, url: `${voiceBase.replace(/\/$/, '')}/${scene}.mp3` }))
+    : []
+  return JSON.stringify({ defaultVert: vert, videoH: videoH ? `/static/${videoH}` : '', videoV: videoV ? `/static/${videoV}` : '', poster, voice })
+}
+
+// Injection en une passe : le marqueur est un commentaire laissé dans le HTML,
+// on le remplace par le script de configuration. `replace` sur une chaîne
+// littérale (jamais une regex) évite toute surprise avec les $ du JSON.
+function withPubSetup(html: string, setup: string): string {
+  const tag = `<script>window.PUB_SETUP=${setup};</script>`
+  return html.indexOf('<!--PUB_SETUP-->') !== -1 ? html.replace('<!--PUB_SETUP-->', tag) : html.replace('<script src="/static/pub-engine.js"></script>', tag + '\n<script src="/static/pub-engine.js"></script>')
+}
+
 app.get('/pub', (c) => {
   c.header('Content-Type', 'text/html; charset=utf-8')
   c.header('Cache-Control', 'public, max-age=300')
-  return c.body(PUB_PAGE)
+  return c.body(withPubSetup(PUB_PAGE, pubSetup(c.env, false)))
+})
+
+// F86 : version 9:16 pré-formatée pour WhatsApp (statut), Instagram/Facebook Reels
+// et TikTok. Le cadrage est composé nativement en 1080×1920 — ce n'est pas un
+// recadrage du 16:9, qui couperait les libellés de la maquette.
+app.get('/reel', (c) => {
+  c.header('Content-Type', 'text/html; charset=utf-8')
+  c.header('Cache-Control', 'public, max-age=300')
+  return c.body(withPubSetup(REEL_PAGE, pubSetup(c.env, true)))
 })
 
 // F60 : page publique d'authentification d'un document (code imprimé en pied de page ou fichier à vérifier)
