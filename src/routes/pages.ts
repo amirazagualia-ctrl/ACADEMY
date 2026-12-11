@@ -54,6 +54,10 @@ const mainPageFor = (b: Brand, opts: { rafiq?: boolean } = {}) => `<!DOCTYPE htm
   <link href="/static/theme-almourabi.css" rel="stylesheet">
   <!-- F88 : animations du pack d'icônes « bonbon 3D » (survol, .on, .icon-host). -->
   <link href="/static/almourabi-icons.css" rel="stylesheet">
+  <!-- F89 : densité et lisibilité du portail élève. Toutes ses règles sont préfixées
+       par body.sp-portal, classe posée seulement pour un élève d'un cycle reconnu :
+       cette feuille ne peut pas repeindre /pub ni les écrans adulte. -->
+  <link href="/static/student-portal.css" rel="stylesheet">
   <script>
   /* F87 — Anti-flash : l'attribut data-palette doit être posé AVANT la première
      peinture, sinon l'écran apparaît une fraction de seconde dans l'ancienne
@@ -100,6 +104,10 @@ const mainPageFor = (b: Brand, opts: { rafiq?: boolean } = {}) => `<!DOCTYPE htm
   <!-- F88 : pack d'icônes de menu. Chargé AVANT app.js : navIcon() s'appuie dessus
        dès le premier rendu de la coquille. -->
   <script src="/static/menu-icons.js"></script>
+  <!-- F89 : portail élève (menu par cycle). Chargé AVANT app.js : activeNavGroups()
+       l'interroge dès le premier rendu. Expose window.SP ; n'agit que pour un élève
+       dont le cycle est reconnu, sinon l'application garde son menu d'origine. -->
+  <script src="/static/student-portal.js"></script>
   <script src="/static/app.js"></script>
   <script src="/static/public.js"></script>
   <script src="/static/portal.js"></script>

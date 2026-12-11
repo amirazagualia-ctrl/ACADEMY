@@ -1,0 +1,128 @@
+/* ============================================================
+   F89 — Densité et lisibilité du portail élève.
+
+   Règle d'étanchéité : TOUTES les règles sont préfixées par
+   `body.sp-portal`, classe posée uniquement quand le portail est
+   actif (élève + référentiel tunisien + cycle reconnu). Ni /pub,
+   ni les écrans adulte ne peuvent donc être repeints par ce
+   fichier — même logique que `almourabi-icons.css` en F88, où le
+   `div.ico` de la page publicitaire avait failli être touché.
+   ============================================================ */
+
+/* ---------- Primaire : gros, rond, contrasté ---------- */
+body.sp-portal.sp-cycle-primaire {
+  font-size: 17px;
+}
+body.sp-portal.sp-cycle-primaire .sp-hero {
+  margin-bottom: 1.75rem;
+}
+.sp-hero {
+  /* Fond doux derrière les tuiles : lisible en clair comme en sombre. */
+  background: linear-gradient(135deg, #eef6ff 0%, #f7f2ff 100%);
+  border: 1px solid #dbeafe;
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+}
+html.dark body.sp-portal .sp-hero {
+  background: linear-gradient(135deg, #10203a 0%, #1b1630 100%);
+  border-color: #1e3a5f;
+}
+
+.sp-hero-head { margin-bottom: 1rem; }
+.sp-hero-hi {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #12325c;
+  line-height: 1.2;
+}
+html.dark .sp-hero-hi { color: #e2eeff; }
+.sp-hero-niveau {
+  margin-top: .15rem;
+  font-size: .85rem;
+  font-weight: 600;
+  color: #4b6b90;
+}
+html.dark .sp-hero-niveau { color: #9db7d6; }
+
+/* grille : 2 colonnes au téléphone, 4 sur grand écran */
+.sp-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+}
+@media (min-width: 768px) {
+  .sp-hero-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.sp-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  /* Cible tactile haute : la recommandation d'accessibilité est 44 px,
+     un enfant de 6 ans visait mal en dessous de 96 px. */
+  min-height: 7.5rem;
+  padding: 1rem .5rem;
+  border-radius: 1.1rem;
+  border: 2px solid transparent;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(15, 42, 78, .08);
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease;
+  font: inherit;
+}
+.sp-tile:hover { transform: translateY(-3px); }
+.sp-tile:active { transform: translateY(0) scale(.98); }
+.sp-tile:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+html.dark .sp-tile { background: #16233a; box-shadow: none; }
+
+.sp-tile-ico {
+  /* L'illustration « bonbon 3D » est un SVG qui suit la taille du texte. */
+  font-size: 2.6rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sp-tile-label {
+  font-size: .95rem;
+  font-weight: 700;
+  text-align: center;
+  color: #1e3a5f;
+  line-height: 1.2;
+}
+html.dark .sp-tile-label { color: #dbeafe; }
+
+/* teintes : uniquement des bordures, pour ne pas concurrencer les SVG colorés */
+.sp-tile--blue   { border-color: #bfdbfe; }
+.sp-tile--purple { border-color: #ddd6fe; }
+.sp-tile--green  { border-color: #bbf7d0; }
+.sp-tile--amber  { border-color: #fde68a; }
+
+/* ---------- Primaire : le reste de l'interface respire ---------- */
+body.sp-portal.sp-cycle-primaire .sidebar-link {
+  min-height: 3rem;
+  font-size: .95rem;
+}
+body.sp-portal.sp-cycle-primaire .card,
+body.sp-portal.sp-cycle-primaire .data-table { border-radius: 1rem; }
+body.sp-portal.sp-cycle-primaire .btn { min-height: 2.75rem; }
+
+/* ---------- Base (collège) : intermédiaire ---------- */
+body.sp-portal.sp-cycle-base { font-size: 16px; }
+body.sp-portal.sp-cycle-base .sidebar-link { min-height: 2.75rem; }
+
+/* ---------- Secondaire : densité d'origine, simplement aérée ----------
+   Aucune règle de taille : on ne rétrécit pas la lisibilité d'un
+   lycéen, on lui rend le menu structuré auquel il est habitué. */
+body.sp-portal.sp-cycle-secondaire .sp-hero { display: none; }
+
+/* ---------- Respect de « réduire les animations » ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body.sp-portal .sp-tile { transition: none; }
+  body.sp-portal .sp-tile:hover { transform: none; }
+}

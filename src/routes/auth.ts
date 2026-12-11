@@ -2,7 +2,7 @@
 // Extrait de src/index.tsx (Palier 2) — comportement et URLs inchangés.
 import { Hono } from 'hono'
 import { sign, verify } from 'hono/jwt'
-import { audit, clearLoginFailures, getUser, loginBlocked, recordLoginFailure, superAdmin, teacherScope, upgradeHashIfNeeded } from '../lib/auth'
+import { audit, clearLoginFailures, getUser, linkedIds, loginBlocked, recordLoginFailure, superAdmin, teacherScope, upgradeHashIfNeeded } from '../lib/auth'
 import { clearSessionCookies, createSession, listSessions, refreshSession, reissueSession, revokeAllSessions, revokeSession } from '../lib/session'
 import { b64url, hashPassword, verifyPassword } from '../lib/crypto'
 import { parseStudentCode } from '../lib/notifications'
@@ -10,6 +10,7 @@ import { sb } from '../lib/supabase'
 import { cfg } from '../lib/tenant'
 import { recordDirectoryEntry } from '../lib/portal'
 import { clientIp, publicOrigin } from '../lib/utils'
+import { cycleOfLevel, getBrand } from '../lib/brand'
 import { LEGAL_VERSION } from '../lib/legal'
 import type { Bindings } from '../types/bindings'
 
@@ -348,7 +349,26 @@ app.get('/api/auth/me', async (c) => {
   const isSuper = !!(await superAdmin(c))
   ;(u || user).is_super_admin = isSuper
   ;(u || user).platform_admin = isSuper
-  return c.json({ user: u || user, app_env: c.env.APP_ENV || 'production', platform_admin: isSuper })
+  // F89 : niveau et cycle RÉELS de l'élève, pour que le portail s'adapte tout seul.
+  // Le niveau vit dans `students.level` (1AP…4AS) ; le compte ne le connaît que par
+  // `linked_student_id`. On le résout donc ici, une fois, plutôt que de laisser le
+  // client deviner : sans cette information il ne peut pas choisir le bon portail.
+  // Non bloquant : en cas d'échec le client retombe sur le menu standard.
+  const me: any = u || user
+  if (me.role === 'student' || me.role === 'parent') {
+    try {
+      const ids = linkedIds(me)
+      if (ids.length) {
+        const st = await sb(c.env, `students?id=in.(${ids.join(',')})&select=id,first_name,last_name,level&order=id.asc`)
+        const list: any[] = st.data || []
+        const lv = String(list[0]?.level || '')
+        me.student_level = lv || null
+        me.student_cycle = lv ? cycleOfLevel(await getBrand(c.env), lv) : null
+        me.linked_students = list
+      }
+    } catch { /* non bloquant */ }
+  }
+  return c.json({ user: me, app_env: c.env.APP_ENV || 'production', platform_admin: isSuper })
 })
 
 // Modifier son propre compte (email / nom / téléphone / mot de passe) — mot de passe actuel requis

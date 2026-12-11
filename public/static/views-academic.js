@@ -674,7 +674,11 @@ async function exportFeesExcel() {
 
 // ================= COURS & DOCUMENTS =================
 VIEWS.courses = async function(el) {
-  const level = App.cache.courseLevel || '';
+  // F89 : pour un élève du portail, le niveau par défaut est SON niveau réel — il n'a
+  // pas à chercher sa classe dans une liste de 13. Le choix « Tous les niveaux » reste
+  // possible : `App.cache.courseLevel` n'est consulté que s'il a été explicitement posé.
+  const spLevel = (typeof window.SP !== 'undefined' && window.SP.levelFilter) ? window.SP.levelFilter() : '';
+  const level = App.cache.courseLevel !== undefined ? App.cache.courseLevel : spLevel;
   let qs = 'select=*,subjects(name),teachers(first_name,last_name)&order=created_at.desc';
   if (level) qs += `&level=eq.${level}`;
   const courses = await db.list('courses', qs);
@@ -802,7 +806,9 @@ VIEWS.interactive = async function(el) {
     el.innerHTML = pageHeader('Cours interactifs', 'fa-gamepad') + tabsHtml + '<div id="sit-root"><i class="fas fa-spinner fa-spin text-gray-400"></i></div>';
     return renderExercisesAr(document.getElementById('sit-root'));
   }
-  const level = App.cache.icLevel || '';
+  // F89 : même règle que pour les cours — un élève voit d'abord son propre niveau.
+  const spLevel = (typeof window.SP !== 'undefined' && window.SP.levelFilter) ? window.SP.levelFilter() : '';
+  const level = App.cache.icLevel !== undefined ? App.cache.icLevel : spLevel;
   const typeFilter = App.cache.icType || '';
   let qs = 'select=*,subjects(name),teachers(first_name,last_name,subject)&order=created_at.desc';
   if (level) qs += `&level=eq.${level}`;

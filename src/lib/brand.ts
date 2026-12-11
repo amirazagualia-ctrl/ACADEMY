@@ -86,6 +86,17 @@ function schemeFor(b: any): LevelScheme {
   return { preset: key, cycles: p.cycles, levels: p.levels }
 }
 
+// F89 : cycle d'un niveau (primaire / base / secondaire, ou tout cycle d'un schéma
+// personnalisé), d'après le référentiel de l'établissement. Renvoie null si le code
+// est inconnu — l'appelant retombe alors sur le menu standard, jamais sur un cycle deviné.
+export function cycleOfLevel(b: any, levelCode: string): string | null {
+  const code = String(levelCode || '').trim()
+  if (!code) return null
+  const scheme = (b && b.scheme) || schemeFor(b || {})
+  const found = (scheme?.levels || []).find((l: any) => String(l.code) === code)
+  return found?.cycle || null
+}
+
 export type Brand = typeof BRAND_DEFAULTS & Record<string, any>
 // (per-tenant) let _brandCache: { at: number; value: Brand } | null = null
 function brandDeepMerge(dst: any, src: any) { for (const k of Object.keys(src || {})) { const v = src[k]; if (v && typeof v === 'object' && !Array.isArray(v)) { dst[k] = brandDeepMerge({ ...(dst[k] || {}) }, v) } else if (v !== undefined && v !== null && v !== '') dst[k] = v } return dst }

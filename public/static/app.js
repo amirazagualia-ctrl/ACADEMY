@@ -516,7 +516,13 @@ function navigate(route) {
 // F88 : glyphe du pack pour chaque en-tête de groupe du menu.
 const NAV_GROUP_ICON = {
   home: 'accueil', students: 'eleve', pedagogy: 'prof',
-  follow: 'notes', comm: 'forum', admin: 'reglages'
+  follow: 'notes', comm: 'forum', admin: 'reglages',
+  // F89 : groupes du portail élève (student-portal.js) — mêmes glyphes du pack,
+  // pour ne pas mélanger icônes « bonbon 3D » et glyphes plats sur un même menu.
+  me: 'accueil', cours: 'matieres', devoirs: 'devoirs', semaine: 'emploi',
+  reussites: 'etoile', plus: 'reglages', accueil: 'accueil', resultats: 'notes',
+  echange: 'forum', infos: 'reglages', suivi: 'notes', planning: 'emploi',
+  dossier: 'reglages'
 };
 const NAV_GROUPS = [
   { key: 'home', label: 'Accueil', icon: 'fa-house', routes: ['dashboard', 'parent', 'notifications'] },
@@ -542,7 +548,37 @@ const QUICK_ADD = {
   rafiq: ['استوديو الدرس', 'rafiqOpenStudio'], chat: ['Nouveau message', null]
 };
 const UI = { collapsed: localStorage.getItem('ui_nav_collapsed') === '1', openGroups: JSON.parse(localStorage.getItem('ui_nav_groups') || 'null'), menuOpen: false };
-function groupOfRoute(r) { return NAV_GROUPS.find(g => g.routes.includes(r))?.key || 'home'; }
+
+// ============ F89 : menu du cycle (portail élève) ============
+// `NAV_GROUPS` reste la référence des rôles adulte : ces trois fonctions ne font que
+// la remplacer QUAND le portail élève est actif (élève + référentiel tunisien + cycle
+// reconnu). Hors de ce cas elles renvoient exactement l'ancien comportement, ce qui
+// garantit qu'aucun établissement hors Tunisie ne voit son menu changer.
+function activeNavGroups() {
+  if (typeof window.SP !== 'undefined' && window.SP.groups) {
+    const g = window.SP.groups();
+    if (g && g.length) return g;
+  }
+  return NAV_GROUPS;
+}
+function activeMobileTabs() {
+  const role = App.user?.role;
+  if (typeof window.SP !== 'undefined' && window.SP.mobileTabs) {
+    const m = window.SP.mobileTabs();
+    if (m && m[role] && m[role].length) return m[role];
+  }
+  return MOBILE_TABS[role] || MOBILE_TABS.admin;
+}
+// Libellé du cycle pour une route (« Mes cours » au lieu de « Cours & Documents »).
+function navLabel(route, fallback) {
+  if (typeof window.SP !== 'undefined' && window.SP.groups) {
+    for (const g of (window.SP.groups() || [])) {
+      if (g.routes.includes(route) && g.labels && g.labels[route]) return g.labels[route];
+    }
+  }
+  return fallback;
+}
+function groupOfRoute(r) { return activeNavGroups().find(g => g.routes.includes(r))?.key || 'home'; }
 function toggleNavCollapse() { UI.collapsed = !UI.collapsed; localStorage.setItem('ui_nav_collapsed', UI.collapsed ? '1' : '0'); render(); }
 // Tiroir mobile : ouverture / fermeture sans re-rendu de la page (instantané)
 function openDrawer() { const d = document.getElementById('mobile-drawer'); if (!d) return; d.classList.remove('hidden'); requestAnimationFrame(() => d.classList.add('drawer-open')); UI.menuOpen = true; document.body.style.overflow = 'hidden'; }
@@ -559,20 +595,20 @@ function toggleNavGroup(k) {
 function navGroupHtml(g, routes) {
   const items = g.routes.filter(r => routes[r]); if (!items.length) return '';
   const active = items.includes(App.route); const open = UI.openGroups ? (UI.openGroups[g.key] ?? active) : active;
-  if (UI.collapsed) return items.map(r => `<a href="#" onclick="navigate('${r}');return false;" title="${esc(routes[r].label)}" aria-label="${esc(routes[r].label)}" class="sidebar-link flex items-center justify-center h-11 mx-2 rounded-lg text-base ${App.route === r ? 'active' : ''}"><span class="relative">${navIcon(r, routes[r].icon)}${r === 'notifications' ? '<span class="notif-badge js-notif-badge hidden">0</span>' : ''}${r === 'homeworks' ? '<span class="notif-badge js-hw-badge hidden">0</span>' : ''}</span></a>`).join('');
+  if (UI.collapsed) return items.map(r => `<a href="#" onclick="navigate('${r}');return false;" title="${esc(navLabel(r, routes[r].label))}" aria-label="${esc(navLabel(r, routes[r].label))}" class="sidebar-link flex items-center justify-center h-11 mx-2 rounded-lg text-base ${App.route === r ? 'active' : ''}"><span class="relative">${navIcon(r, routes[r].icon)}${r === 'notifications' ? '<span class="notif-badge js-notif-badge hidden">0</span>' : ''}${r === 'homeworks' ? '<span class="notif-badge js-hw-badge hidden">0</span>' : ''}</span></a>`).join('');
   return `<div class="mb-1">
     <button type="button" data-nav-btn="${g.key}" onclick="toggleNavGroup('${g.key}')" class="w-full flex items-center justify-between px-5 py-2 min-h-[44px] text-[11px] font-bold uppercase tracking-widest ${active ? 'text-amber-300' : 'text-blue-300'} hover:text-white" aria-expanded="${open}"><span><span class="mr-2 w-4 inline-flex justify-center align-middle">${navIcon(NAV_GROUP_ICON[g.key] || g.key, g.icon)}</span>${g.label}</span><i data-nav-chev="${g.key}" class="fas fa-chevron-down text-[9px] transition-transform ${open ? '' : 'rotate-180'}"></i></button>
-    <div data-nav-group="${g.key}" class="${open ? '' : 'hidden'}">${items.map(r => `<a href="#" onclick="navigate('${r}');return false;" class="sidebar-link flex items-center gap-3 pl-8 pr-4 py-2 text-sm ${App.route === r ? 'active' : ''}"><span class="relative w-5 text-center inline-flex justify-center">${navIcon(r, routes[r].icon)}${r === 'notifications' ? '<span class="notif-badge js-notif-badge hidden">0</span>' : ''}${r === 'homeworks' ? '<span class="notif-badge js-hw-badge hidden">0</span>' : ''}</span>${routes[r].label}</a>`).join('')}</div></div>`;
+    <div data-nav-group="${g.key}" class="${open ? '' : 'hidden'}">${items.map(r => `<a href="#" onclick="navigate('${r}');return false;" class="sidebar-link flex items-center gap-3 pl-8 pr-4 py-2 text-sm ${App.route === r ? 'active' : ''}"><span class="relative w-5 text-center inline-flex justify-center">${navIcon(r, routes[r].icon)}${r === 'notifications' ? '<span class="notif-badge js-notif-badge hidden">0</span>' : ''}${r === 'homeworks' ? '<span class="notif-badge js-hw-badge hidden">0</span>' : ''}</span>${esc(navLabel(r, routes[r].label))}</a>`).join('')}</div></div>`;
 }
 function topbarHtml(routes) {
-  const r = routes[App.route] || {}; const g = NAV_GROUPS.find(x => x.key === groupOfRoute(App.route));
+  const r = routes[App.route] || {}; const g = activeNavGroups().find(x => x.key === groupOfRoute(App.route));
   const qa = QUICK_ADD[App.route]; const qaFn = qa ? (typeof qa[1] === 'function' ? qa[1] : (typeof window[qa[1]] === 'function' ? window[qa[1]] : null)) : null;
   if (qaFn) window.__quickAdd = qaFn;
   const initials = esc((App.user.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase());
   return `<header class="topbar sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200 px-3 md:px-6 h-14 flex items-center gap-3" id="topbar">
     <button onclick="toggleNavCollapse()" class="hidden md:inline-flex icon-btn" aria-label="Réduire le menu" title="Réduire / étendre le menu"><i class="fas fa-bars"></i></button>
     <button type="button" onclick="openDrawer()" class="md:hidden icon-btn" aria-label="Ouvrir le menu" aria-controls="mobile-drawer"><i class="fas fa-bars"></i></button>
-    <nav class="min-w-0 flex-1" aria-label="Fil d'Ariane"><ol class="flex items-center gap-1.5 text-xs text-slate-500 truncate"><li class="hidden sm:inline">${esc(g?.label || 'Accueil')}</li><li class="hidden sm:inline text-slate-300">/</li><li class="text-sm font-bold text-slate-800 truncate"><i class="fas ${r.icon || 'fa-circle'} mr-1.5 text-blue-600"></i>${esc(r.label || '')}</li></ol></nav>
+    <nav class="min-w-0 flex-1" aria-label="Fil d'Ariane"><ol class="flex items-center gap-1.5 text-xs text-slate-500 truncate"><li class="hidden sm:inline">${esc(g?.label || 'Accueil')}</li><li class="hidden sm:inline text-slate-300">/</li><li class="text-sm font-bold text-slate-800 truncate"><i class="fas ${r.icon || 'fa-circle'} mr-1.5 text-blue-600"></i>${esc(navLabel(App.route, r.label || ''))}</li></ol></nav>
     <button onclick="openGlobalSearch()" class="hidden sm:flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm hover:bg-white hover:border-blue-300 w-44 lg:w-64" aria-label="Recherche globale"><i class="fas fa-magnifying-glass text-xs"></i><span class="flex-1 text-left truncate">Rechercher…</span><kbd class="hidden lg:inline text-[10px] border rounded px-1 bg-white">Ctrl K</kbd></button>
     <button onclick="openGlobalSearch()" class="sm:hidden icon-btn" aria-label="Rechercher"><i class="fas fa-magnifying-glass"></i></button>
     ${qa ? `<button onclick="(window.__quickAdd||(()=>navigate('${App.route}')))()" class="btn btn-primary hidden md:inline-flex" ${qaFn ? '' : 'disabled title="Indisponible sur cette page"'}><i class="fas fa-plus"></i><span class="hidden lg:inline">${esc(qa[0])}</span></button>` : ''}
@@ -593,7 +629,7 @@ function topbarHtml(routes) {
   </header>`;
 }
 function mobileTabsHtml(routes) {
-  const tabs = (MOBILE_TABS[App.user.role] || MOBILE_TABS.admin).filter(r => routes[r]).slice(0, 5);
+  const tabs = activeMobileTabs().filter(r => routes[r]).slice(0, 5);
   return `<nav id="mobile-tabs" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-${tabs.length} pb-[env(safe-area-inset-bottom)]" id="mobile-tabs" aria-label="Navigation principale">
     ${tabs.map(r => `<a href="#" onclick="navigate('${r}');return false;" class="flex flex-col items-center justify-center h-14 text-[10px] font-semibold ${App.route === r ? 'text-blue-700' : 'text-slate-500'}" aria-label="${esc(routes[r].label)}"><span class="relative text-lg mb-0.5">${navIcon(r, routes[r].icon)}${r === 'notifications' ? '<span id="notif-badge-t" class="notif-badge hidden">0</span>' : ''}</span>${esc(routes[r].label.split(' ')[0])}</a>`).join('')}
   </nav>`;
@@ -610,6 +646,8 @@ async function _doRender() {
 async function _renderOnce() {
   const app = document.getElementById('app');
   if (!App.user) { _shellKey = ''; renderPublic(app); return; }
+  // F89 : densité du portail (classe sur <body>). Idempotent, sans effet hors portail.
+  if (typeof window.SP !== 'undefined' && window.SP.applyBody) window.SP.applyBody();
   const routesList = Object.entries(ROUTES).filter(([k,v]) => v.roles.includes(App.user.role) && routeEnabled(k));
   const routes = Object.fromEntries(routesList);
   if (!ROUTES[App.route] || !ROUTES[App.route].roles.includes(App.user.role) || !routeEnabled(App.route)) App.route = roleLanding(App.user.role);
@@ -619,7 +657,7 @@ async function _renderOnce() {
         <img src="${esc(brandLogo())}" alt="Logo ${esc(brandName())}" class="w-11 h-11 object-contain drop-shadow flex-shrink-0">
         ${UI.collapsed ? '' : `<div class="min-w-0"><h1 class="text-lg font-bold leading-tight truncate" title="${esc(brandName())}">${brandNameHtml()}</h1><p class="text-[10px] text-blue-300 tracking-widest uppercase truncate">${esc(BRAND.tagline || 'Plateforme scolaire')}</p></div>`}
       </div>
-      <nav class="flex-1 py-3 overflow-y-auto" id="main-nav">${NAV_GROUPS.map(g => navGroupHtml(g, routes)).join('')}</nav>
+      <nav class="flex-1 py-3 overflow-y-auto" id="main-nav">${activeNavGroups().map(g => navGroupHtml(g, routes)).join('')}</nav>
       ${UI.collapsed ? `<div class="p-2 border-t border-blue-800 text-center"><button onclick="logout()" class="icon-btn text-blue-200 hover:text-white" aria-label="Déconnexion"><i class="fas fa-right-from-bracket"></i></button></div>` : `<div class="p-4 border-t border-blue-800 text-xs">
         <div class="flex items-center gap-2 mb-2"><div class="w-8 h-8 rounded-full bg-amber-400 text-blue-900 flex items-center justify-center font-bold">${esc(App.user.name[0]||'?')}</div><div class="min-w-0"><div class="font-semibold truncate">${esc(App.user.name)}</div><div class="text-blue-300">${roleLabel(App.user.role)}${App.year ? ' · ' + esc(App.year) : ''}</div></div></div>
         <button onclick="logout()" class="w-full text-left text-blue-200 hover:text-white"><i class="fas fa-right-from-bracket mr-1"></i> Déconnexion</button></div>`}`;

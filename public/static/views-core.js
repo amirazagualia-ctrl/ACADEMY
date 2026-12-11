@@ -57,6 +57,15 @@ VIEWS.dashboard = async function(el) {
   const stats = statsR.data; const todo = todoR.data || { actions: {}, today: {}, children: [] };
   if (feedR.data?.items) stats.notifications = feedR.data.items;
   const scoped = isParentOrStudent();
+  // F89 : portail élève. `SP.hero()` renvoie '' hors cycle primaire — les rôles adulte
+  // et les établissements hors Tunisie gardent donc exactement l'accueil d'avant.
+  const spHero = (typeof window.SP !== 'undefined' && window.SP.hero) ? window.SP.hero() : '';
+  // Au primaire, l'accueil ne montre que les gros boutons et l'agenda du jour : les
+  // cartes de statistiques (frais, effectifs) sont des informations d'adulte.
+  if (spHero) {
+    el.innerHTML = spHero + dashTodayHtml(todo);
+    return;
+  }
   el.innerHTML = pageHeader(scoped ? 'Tableau de bord' : 'Tableau de bord administratif', 'fa-chart-pie',
     (isStaff() ? `<button onclick="checkOverdueFees()" class="${btnSecondary}"><i class="fas fa-bell mr-1"></i> Vérifier impayés</button>` : '') + dashPeriodHtml()) +
     dashChildSelector(todo.children) + dashShortcutsHtml() + `
