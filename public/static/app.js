@@ -406,6 +406,16 @@ function linkedIds() {
 }
 
 // ---------------- Router / Layout ----------------
+// F88 : icônes de menu « bonbon 3D ». menuIcon() vient de /static/menu-icons.js.
+// Repli Font Awesome quand une route n'a pas encore de glyphe dans le pack :
+// un écran nouveau ne casse jamais le menu, il garde juste son icône d'origine.
+function navIcon(route, fa) {
+  if (typeof window !== 'undefined' && typeof window.menuIcon === 'function') {
+    const svg = window.menuIcon(route, fa);
+    if (svg) return svg;
+  }
+  return `<i class="fas ${fa || 'fa-circle'}" aria-hidden="true"></i>`;
+}
 const ROUTES = {
   dashboard: { icon:'fa-chart-pie', label:'Tableau de bord', roles:['admin','teacher','parent','student'] },
   students: { icon:'fa-user-graduate', label:'Élèves', roles:['admin','teacher','parent','student'] },
@@ -503,6 +513,11 @@ function navigate(route) {
 
 // ============ F61 : Shell applicatif modernisé — menu groupé rétractable, barre supérieure, navigation mobile ============
 // Familles de navigation (ordre d'affichage). Chaque route reste définie dans ROUTES (rôles, icône, libellé).
+// F88 : glyphe du pack pour chaque en-tête de groupe du menu.
+const NAV_GROUP_ICON = {
+  home: 'accueil', students: 'eleve', pedagogy: 'prof',
+  follow: 'notes', comm: 'forum', admin: 'reglages'
+};
 const NAV_GROUPS = [
   { key: 'home', label: 'Accueil', icon: 'fa-house', routes: ['dashboard', 'parent', 'notifications'] },
   { key: 'students', label: 'Élèves', icon: 'fa-user-graduate', routes: ['students', 'attendance', 'notebook', 'gradebook'] },
@@ -544,10 +559,10 @@ function toggleNavGroup(k) {
 function navGroupHtml(g, routes) {
   const items = g.routes.filter(r => routes[r]); if (!items.length) return '';
   const active = items.includes(App.route); const open = UI.openGroups ? (UI.openGroups[g.key] ?? active) : active;
-  if (UI.collapsed) return items.map(r => `<a href="#" onclick="navigate('${r}');return false;" title="${esc(routes[r].label)}" aria-label="${esc(routes[r].label)}" class="sidebar-link flex items-center justify-center h-11 mx-2 rounded-lg text-base ${App.route === r ? 'active' : ''}"><span class="relative"><i class="fas ${routes[r].icon}"></i>${r === 'notifications' ? '<span class="notif-badge js-notif-badge hidden">0</span>' : ''}${r === 'homeworks' ? '<span class="notif-badge js-hw-badge hidden">0</span>' : ''}</span></a>`).join('');
+  if (UI.collapsed) return items.map(r => `<a href="#" onclick="navigate('${r}');return false;" title="${esc(routes[r].label)}" aria-label="${esc(routes[r].label)}" class="sidebar-link flex items-center justify-center h-11 mx-2 rounded-lg text-base ${App.route === r ? 'active' : ''}"><span class="relative">${navIcon(r, routes[r].icon)}${r === 'notifications' ? '<span class="notif-badge js-notif-badge hidden">0</span>' : ''}${r === 'homeworks' ? '<span class="notif-badge js-hw-badge hidden">0</span>' : ''}</span></a>`).join('');
   return `<div class="mb-1">
-    <button type="button" data-nav-btn="${g.key}" onclick="toggleNavGroup('${g.key}')" class="w-full flex items-center justify-between px-5 py-2 min-h-[44px] text-[11px] font-bold uppercase tracking-widest ${active ? 'text-amber-300' : 'text-blue-300'} hover:text-white" aria-expanded="${open}"><span><i class="fas ${g.icon} mr-2 w-4 text-center"></i>${g.label}</span><i data-nav-chev="${g.key}" class="fas fa-chevron-down text-[9px] transition-transform ${open ? '' : 'rotate-180'}"></i></button>
-    <div data-nav-group="${g.key}" class="${open ? '' : 'hidden'}">${items.map(r => `<a href="#" onclick="navigate('${r}');return false;" class="sidebar-link flex items-center gap-3 pl-8 pr-4 py-2 text-sm ${App.route === r ? 'active' : ''}"><span class="relative w-5 text-center"><i class="fas ${routes[r].icon}"></i>${r === 'notifications' ? '<span class="notif-badge js-notif-badge hidden">0</span>' : ''}${r === 'homeworks' ? '<span class="notif-badge js-hw-badge hidden">0</span>' : ''}</span>${routes[r].label}</a>`).join('')}</div></div>`;
+    <button type="button" data-nav-btn="${g.key}" onclick="toggleNavGroup('${g.key}')" class="w-full flex items-center justify-between px-5 py-2 min-h-[44px] text-[11px] font-bold uppercase tracking-widest ${active ? 'text-amber-300' : 'text-blue-300'} hover:text-white" aria-expanded="${open}"><span><span class="mr-2 w-4 inline-flex justify-center align-middle">${navIcon(NAV_GROUP_ICON[g.key] || g.key, g.icon)}</span>${g.label}</span><i data-nav-chev="${g.key}" class="fas fa-chevron-down text-[9px] transition-transform ${open ? '' : 'rotate-180'}"></i></button>
+    <div data-nav-group="${g.key}" class="${open ? '' : 'hidden'}">${items.map(r => `<a href="#" onclick="navigate('${r}');return false;" class="sidebar-link flex items-center gap-3 pl-8 pr-4 py-2 text-sm ${App.route === r ? 'active' : ''}"><span class="relative w-5 text-center inline-flex justify-center">${navIcon(r, routes[r].icon)}${r === 'notifications' ? '<span class="notif-badge js-notif-badge hidden">0</span>' : ''}${r === 'homeworks' ? '<span class="notif-badge js-hw-badge hidden">0</span>' : ''}</span>${routes[r].label}</a>`).join('')}</div></div>`;
 }
 function topbarHtml(routes) {
   const r = routes[App.route] || {}; const g = NAV_GROUPS.find(x => x.key === groupOfRoute(App.route));
@@ -580,7 +595,7 @@ function topbarHtml(routes) {
 function mobileTabsHtml(routes) {
   const tabs = (MOBILE_TABS[App.user.role] || MOBILE_TABS.admin).filter(r => routes[r]).slice(0, 5);
   return `<nav id="mobile-tabs" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-${tabs.length} pb-[env(safe-area-inset-bottom)]" id="mobile-tabs" aria-label="Navigation principale">
-    ${tabs.map(r => `<a href="#" onclick="navigate('${r}');return false;" class="flex flex-col items-center justify-center h-14 text-[10px] font-semibold ${App.route === r ? 'text-blue-700' : 'text-slate-500'}" aria-label="${esc(routes[r].label)}"><span class="relative text-lg mb-0.5"><i class="fas ${routes[r].icon}"></i>${r === 'notifications' ? '<span id="notif-badge-t" class="notif-badge hidden">0</span>' : ''}</span>${esc(routes[r].label.split(' ')[0])}</a>`).join('')}
+    ${tabs.map(r => `<a href="#" onclick="navigate('${r}');return false;" class="flex flex-col items-center justify-center h-14 text-[10px] font-semibold ${App.route === r ? 'text-blue-700' : 'text-slate-500'}" aria-label="${esc(routes[r].label)}"><span class="relative text-lg mb-0.5">${navIcon(r, routes[r].icon)}${r === 'notifications' ? '<span id="notif-badge-t" class="notif-badge hidden">0</span>' : ''}</span>${esc(routes[r].label.split(' ')[0])}</a>`).join('')}
   </nav>`;
 }
 

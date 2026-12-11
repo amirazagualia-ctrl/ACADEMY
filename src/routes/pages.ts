@@ -52,6 +52,8 @@ const mainPageFor = (b: Brand, opts: { rafiq?: boolean } = {}) => `<!DOCTYPE htm
        html[data-palette="almourabi"] : si l'établissement choisit une autre
        palette, cette feuille ne s'applique simplement pas. -->
   <link href="/static/theme-almourabi.css" rel="stylesheet">
+  <!-- F88 : animations du pack d'icônes « bonbon 3D » (survol, .on, .icon-host). -->
+  <link href="/static/almourabi-icons.css" rel="stylesheet">
   <script>
   /* F87 — Anti-flash : l'attribut data-palette doit être posé AVANT la première
      peinture, sinon l'écran apparaît une fraction de seconde dans l'ancienne
@@ -95,6 +97,9 @@ const mainPageFor = (b: Brand, opts: { rafiq?: boolean } = {}) => `<!DOCTYPE htm
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="/static/delegation.js"></script>
+  <!-- F88 : pack d'icônes de menu. Chargé AVANT app.js : navIcon() s'appuie dessus
+       dès le premier rendu de la coquille. -->
+  <script src="/static/menu-icons.js"></script>
   <script src="/static/app.js"></script>
   <script src="/static/public.js"></script>
   <script src="/static/portal.js"></script>

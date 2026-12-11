@@ -1,0 +1,42 @@
+/* F88 — animations du pack d'icônes almourabi (« bonbon 3D »).
+   Survol de l'icône, classe .on (animation continue), ou survol d'un parent .icon-host.
+   Couleur des étincelles : variable --c (défaut #ffd24a). Dimensionner via width/height.
+
+   PORTÉE : ce fichier est chargé sur toutes les pages du shell, où `pub-page.html`
+   utilise déjà un <div class="ico"> pour ses émojis. Tous les sélecteurs sont donc
+   restreints à `svg.ico` : la page publicitaire garde son rendu d'origine, et les
+   keyframes sont préfixées `al-` pour ne jamais écraser une animation existante. */
+svg.ico { overflow: visible; width: 1.15em; height: 1.15em; vertical-align: -.2em; flex-shrink: 0; }
+svg.ico * { transform-box: fill-box; transform-origin: center; }
+svg.ico .sp { fill: var(--c, #ffd24a); animation: al-tw 2.4s ease-in-out infinite; }
+svg.ico .sp.w { fill: #fff; }
+@keyframes al-tw { 0%, 100% { transform: scale(.5); opacity: .4 } 50% { transform: scale(1.15); opacity: 1 } }
+@keyframes al-bob { 50% { transform: translateY(-5px) } }
+@keyframes al-wig { 25% { transform: rotate(-14deg) } 75% { transform: rotate(14deg) } }
+@keyframes al-pul { 50% { transform: scale(1.14) } }
+@keyframes al-spn { to { transform: rotate(360deg) } }
+@keyframes al-grw { 0% { transform: scaleY(.25) } 50%, 100% { transform: scaleY(1) } }
+@keyframes al-grx { 0% { transform: scaleX(.2) } 50%, 100% { transform: scaleX(1) } }
+@keyframes al-wav { 0%, 100% { opacity: .2 } 50% { opacity: 1 } }
+@keyframes al-tlt { 25% { transform: rotate(-8deg) } 75% { transform: rotate(8deg) } }
+@keyframes al-rng { 0%, 100% { transform: rotate(0) } 20% { transform: rotate(14deg) } 40% { transform: rotate(-12deg) } 60% { transform: rotate(8deg) } 80% { transform: rotate(-5deg) } }
+@keyframes al-drw { from { stroke-dashoffset: 60 } to { stroke-dashoffset: 0 } }
+svg.ico .k-grw { transform-origin: 50% 100%; }
+svg.ico .k-grx { transform-origin: 0 50%; }
+svg.ico .k-ring { transform-origin: 50% 8%; }
+svg.ico .k-draw { stroke-dasharray: 60 }
+svg.ico .k-hand { transform-box: view-box; transform-origin: 32px 32px }
+
+:is(svg.ico:hover, svg.ico.on, .icon-host:hover svg.ico, .icon-host:focus-visible svg.ico) .k-bob { animation: al-bob .9s ease-in-out var(--d, 0s) infinite }
+:is(svg.ico:hover, svg.ico.on, .icon-host:hover svg.ico, .icon-host:focus-visible svg.ico) .k-wig { animation: al-wig .7s ease-in-out var(--d, 0s) infinite }
+:is(svg.ico:hover, svg.ico.on, .icon-host:hover svg.ico, .icon-host:focus-visible svg.ico) .k-pul { animation: al-pul .8s ease-in-out var(--d, 0s) infinite }
+:is(svg.ico:hover, svg.ico.on, .icon-host:hover svg.ico, .icon-host:focus-visible svg.ico) .k-spn { animation: al-spn 5s linear infinite }
+:is(svg.ico:hover, svg.ico.on, .icon-host:hover svg.ico, .icon-host:focus-visible svg.ico) .k-grw { animation: al-grw 1.4s ease-out var(--d, 0s) infinite }
+:is(svg.ico:hover, svg.ico.on, .icon-host:hover svg.ico, .icon-host:focus-visible svg.ico) .k-grx { animation: al-grx 1.4s ease-out var(--d, 0s) infinite }
+:is(svg.ico:hover, svg.ico.on, .icon-host:hover svg.ico, .icon-host:focus-visible svg.ico) .k-wave { animation: al-wav 1.2s ease-in-out var(--d, 0s) infinite }
+:is(svg.ico:hover, svg.ico.on, .icon-host:hover svg.ico, .icon-host:focus-visible svg.ico) .k-tilt { animation: al-tlt 1.2s ease-in-out infinite }
+:is(svg.ico:hover, svg.ico.on, .icon-host:hover svg.ico, .icon-host:focus-visible svg.ico) .k-ring { animation: al-rng 1s ease-in-out infinite }
+:is(svg.ico:hover, svg.ico.on, .icon-host:hover svg.ico, .icon-host:focus-visible svg.ico) .k-hand { animation: al-spn 2s linear infinite }
+:is(svg.ico:hover, svg.ico.on, .icon-host:hover svg.ico, .icon-host:focus-visible svg.ico) .k-draw { animation: al-drw 1.3s ease-out infinite }
+
+@media (prefers-reduced-motion: reduce) { svg.ico *, svg.ico .sp { animation: none !important } }
