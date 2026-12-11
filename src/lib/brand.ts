@@ -18,10 +18,11 @@ export const BRAND_DEFAULTS = {
   // à partir du logo + des couleurs de la palette « rafiq ».
   icon_rafiq_192_url: '', icon_rafiq_512_url: '', icon_rafiq_maskable_url: '',
   color_primary: '#1d4ed8', color_accent: '#f59e0b', color_dark: '#000612',
-  // F67 : palette nommée ('rahma', 'rafiq', 'lagoon', …) choisie par l'établissement.
-  // Vide = couleurs libres ci-dessus. Les palettes sont définies dans public/static/theme-palettes.js
-  // (source unique pour les teintes) et l'API valide seulement la clé.
-  color_palette: '',
+  // F67 : palette nommée ('almourabi', 'rahma', 'rafiq', …) choisie par l'établissement.
+  // F87 : le thème PAR DÉFAUT est « almourabi ». Une chaîne vide signifie
+  // « Couleurs de l'établissement » : les trois couleurs libres ci-dessus
+  // reprennent la main. Voir la règle de repli dans getBrand().
+  color_palette: 'almourabi',
   address: '10 Av Imam Malik, Messadine 4013', phone: '+216 52 517 581', email: '', website: '', country: 'TN',
   currency: 'DT', currency_ar: 'دينار تونسي', locale: 'fr', director: '', director_title: 'le Directeur',
   legal_id: '', legal_text: '', doc_prefix: '', registration_fee: 40,
@@ -93,6 +94,11 @@ export async function getBrand(env: Bindings, force = false): Promise<Brand> {
   let saved: any = {}
   try { saved = await getSettings(env, 'school') } catch {}
   const value = brandDeepMerge(JSON.parse(JSON.stringify(BRAND_DEFAULTS)), saved) as Brand
+  // F87 — « Couleurs de l'établissement » doit rester possible.
+  // brandDeepMerge ignore les chaînes vides ; sans cette ligne, un établissement
+  // qui a explicitement choisi ses trois couleurs libres (color_palette:'')
+  // retomberait sur le thème par défaut et verrait sa charte écrasée.
+  if (Object.prototype.hasOwnProperty.call(saved, 'color_palette') && saved.color_palette === '') value.color_palette = ''
   if (!saved.short_name && saved.name) value.short_name = saved.name
   ;(value as any).scheme = schemeFor(value)
   TC._brandCache = { at: Date.now(), value }

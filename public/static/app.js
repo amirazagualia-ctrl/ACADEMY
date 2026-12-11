@@ -74,7 +74,11 @@ function applyBrandTheme() {
   r.setProperty('--brand-dark', dark);
   r.setProperty('--rz-primary', primary);
   r.setProperty('--rz-royal', primary);
-  document.documentElement.setAttribute('data-palette', (typeof paletteCurrent === 'function' ? paletteCurrent() : 'rahma') || 'rahma');
+  // F87 : `current()` renvoie 'brand' quand l'établissement a saisi ses propres
+  // couleurs (color_palette vide) — on ne doit alors poser AUCUN thème nommé,
+  // sinon la feuille theme-almourabi.css repeindrait sa charte.
+  const key = (typeof paletteCurrent === 'function') ? paletteCurrent() : 'brand';
+  document.documentElement.setAttribute('data-palette', (key === 'brand' ? 'brand' : key) || 'almourabi');
   document.title = `${brandName()} - ${BRAND.tagline || ''}`.replace(/ - $/, '');
   const ic = document.querySelector('link[rel="icon"]'); if (ic && (BRAND.favicon_url || BRAND.logo_url)) ic.href = BRAND.favicon_url || BRAND.logo_url;
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = document.documentElement.classList.contains('dark') ? '#0b1220' : dark;

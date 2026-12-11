@@ -1,5 +1,5 @@
 // Service Worker Rahma Academy — rend l'application installable (PWA)
-const CACHE = 'rahma-academy-v82';
+const CACHE = 'rahma-academy-v83';
 const PRECACHE = [
   '/static/app.js',
   '/static/public.js',
@@ -36,6 +36,7 @@ const PRECACHE = [
   '/static/views-admin.js',
   '/static/views-chat.js',
   '/static/styles.css',
+  '/static/theme-almourabi.css',
   '/static/logo-rahma.png', '/static/logo-rahma-circle.png',
   '/static/icons/icon-192.png',
   '/static/icons/icon-512.png',

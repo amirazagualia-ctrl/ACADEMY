@@ -20,6 +20,14 @@
   'use strict'
 
   var P = {
+    /* F87 — thème PAR DÉFAUT. Teintes mesurées sur le fichier fourni
+       (almourabi-styles.css) : turquoise, doré, fond bleuté.
+       Le rendu complet (rayons, ombres, champs, tableaux) vit dans
+       /static/theme-almourabi.css, activé par html[data-palette="almourabi"]. */
+    almourabi: {
+      fr: 'Almourabi', ar: 'المورابي', hint: 'turquoise · doré',
+      primary: '#0c987b', accent: '#f9c623', dark: '#12353a'
+    },
     rahma: {
       fr: 'Rahma Academy', ar: 'أكاديمية الرحمة', hint: 'bleu royal · doré',
       primary: '#1d4ed8', accent: '#f59e0b', dark: '#000612'
@@ -64,15 +72,20 @@
 
   function get(k) { return P[k] || null }
   function keys() { return Object.keys(P) }
+  // F87 — `color_palette` vide signifie « couleurs libres de l'établissement ».
+  // On renvoie donc '' (et non plus 'rahma') : sinon les trois couleurs saisies
+  // dans Réglages seraient silencieusement remplacées par la palette nommée.
   function brandDefault() {
-    try { return (w.BRAND && w.BRAND.color_palette) || 'rahma' } catch (e) { return 'rahma' }
+    try { return (w.BRAND && w.BRAND.color_palette) || '' } catch (e) { return '' }
   }
   // Palette effective : choix personnel sinon palette de l'établissement.
+  // 'brand' = aucune palette nommée, on garde les couleurs de l'école.
   function current() {
     var own = null
     try { own = localStorage.getItem('ui_palette') } catch (e) {}
     var k = own || brandDefault()
-    return P[k] ? k : 'rahma'
+    if (!k || k === 'brand') return 'brand'
+    return P[k] ? k : 'almourabi'
   }
   // Applique une palette : 'brand' (ou '') = retour aux couleurs de l'école.
   function set(k, opts) {
@@ -106,13 +119,21 @@
     var own = null
     try { own = localStorage.getItem('ui_palette') } catch (e) {}
     var brand = brandDefault()
-    var bp = P[brand] || P.rahma
+    // F87 : brand === '' signifie « couleurs saisies par l'établissement ».
+    // Afficher alors les teintes de la palette « rahma » serait un mensonge :
+    // l'aperçu doit montrer les couleurs réellement appliquées.
+    var bp = P[brand] || null
     var followsBrand = !own
+    var bd = (w.BRAND && w.BRAND.color_dark) || '#000612'
+    var bpr = (w.BRAND && w.BRAND.color_primary) || '#1d4ed8'
+    var bac = (w.BRAND && w.BRAND.color_accent) || '#f59e0b'
+    var bgrad = bp ? (bp.dark + ',' + bp.primary + ' 55%,' + bp.accent) : (bd + ',' + bpr + ' 55%,' + bac)
+    var blabel = bp ? (bp.ar + ' · ' + bp.fr) : 'couleurs personnalisées'
     var head = '<p class="text-sm text-slate-600 mb-3" dir="rtl">اختر لون المنصة الذي يناسبك — <span class="text-slate-400">le choix est personnel, enregistré sur cet appareil.</span></p>' +
       '<button type="button" onclick="setPalette(\'brand\'); closeModal()" class="pal-card w-full mb-3' + (followsBrand ? ' pal-on' : '') + '">' +
-      '<span class="pal-bar" style="background:linear-gradient(135deg,' + bp.dark + ',' + bp.primary + ' 55%,' + bp.accent + ')"></span>' +
+      '<span class="pal-bar" style="background:linear-gradient(135deg,' + bgrad + ')"></span>' +
       '<span class="min-w-0 text-right"><span class="block text-sm font-bold text-slate-800">Couleurs de l\u2019établissement</span>' +
-      '<span class="block text-[11px] text-slate-500">ألوان المؤسسة — ' + bp.ar + ' · ' + bp.fr + '</span></span>' +
+      '<span class="block text-[11px] text-slate-500">ألوان المؤسسة — ' + blabel + '</span></span>' +
       (followsBrand ? '<i class="fas fa-circle-check text-teal-600 text-xs"></i>' : '') + '</button>'
     var grid = '<div class="grid sm:grid-cols-2 gap-2" dir="rtl">' + keys().map(function (k) {
       return '<div onclick="setPalette(\'' + k + '\'); closeModal()">' + swatch(k) + '</div>'

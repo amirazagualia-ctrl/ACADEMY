@@ -46,8 +46,44 @@ const mainPageFor = (b: Brand, opts: { rafiq?: boolean } = {}) => `<!DOCTYPE htm
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link href="/static/styles.css" rel="stylesheet">
+  <!-- F87 : thème Almourabi (par défaut). Toutes ses règles sont portées par
+       html[data-palette="almourabi"] : si l'établissement choisit une autre
+       palette, cette feuille ne s'applique simplement pas. -->
+  <link href="/static/theme-almourabi.css" rel="stylesheet">
+  <script>
+  /* F87 — Anti-flash : l'attribut data-palette doit être posé AVANT la première
+     peinture, sinon l'écran apparaît une fraction de seconde dans l'ancienne
+     charte puis bascule. Les teintes sont donc dupliquées ici : un script inline
+     est le seul moyen de s'exécuter avant le rendu. La table qui fait foi reste
+     public/static/theme-palettes.js, et tests/palette-parity.test.ts vérifie que
+     les deux listes de couleurs sont identiques — sans ce test, les deux copies
+     divergeraient à la première palette ajoutée. */
+  (function(){
+    var PAL={almourabi:['#0c987b','#f9c623','#12353a'],rahma:['#1d4ed8','#f59e0b','#000612'],
+      rafiq:['#0f766e','#14b8a6','#07231f'],lagoon:['#0e7490','#22d3ee','#062a33'],
+      mint:['#047857','#34d399','#04241b'],ocean:['#0369a1','#38bdf8','#082f49'],
+      violet:['#6d28d9','#a78bfa','#1e1b4b'],rose:['#be123c','#fb7185','#4c0519'],
+      amber:['#b45309','#fbbf24','#1c1207'],forest:['#15803d','#84cc16','#052e16'],
+      slate:['#334155','#94a3b8','#0b1220']};
+    var d=document.documentElement, r=d.style, b=window.__BRAND__||{}, own=null;
+    try{own=localStorage.getItem('ui_palette');}catch(e){}
+    function apply(c){
+      r.setProperty('--brand-primary',c[0]); r.setProperty('--brand-accent',c[1]); r.setProperty('--brand-dark',c[2]);
+      r.setProperty('--rz-primary',c[0]); r.setProperty('--rz-royal',c[0]);
+    }
+    // Rafiq a sa propre identité, imposée par le serveur : on ne la recalcule pas.
+    if(window.__APP_START__==='rafiq'){ d.setAttribute('data-palette','rafiq'); apply(PAL.rafiq); return; }
+    var k = own || b.color_palette || 'almourabi';
+    if(PAL[k]){ d.setAttribute('data-palette',k); apply(PAL[k]); return; }
+    // Couleurs libres de l'établissement (color_palette === '') : sa charte prime,
+    // on ne pose AUCUN thème nommé. C'est le cas d'un établissement qui a saisi
+    // ses propres couleurs dans Réglages — les écraser serait une régression.
+    d.setAttribute('data-palette','brand');
+    apply([b.color_primary||'#1d4ed8', b.color_accent||'#f59e0b', b.color_dark||'#000612']);
+  })();
+  </script>
 </head>
 <body class="bg-gray-100">
   <div id="app"></div>

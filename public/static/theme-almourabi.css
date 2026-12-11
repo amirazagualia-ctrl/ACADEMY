@@ -1,0 +1,329 @@
+/* ============================================================
+   Rahma Academy — Thème « Almourabi »  (THÈME PAR DÉFAUT)
+   ------------------------------------------------------------
+   Origine : almourabi-styles.css fourni par l'établissement.
+
+   ⚠️ Ce fichier n'est volontairement PAS une copie de l'original.
+
+   L'original redéfinissait `body`, `a`, `h1`–`h3`, `.btn`, `.card`,
+   `.input`, `.chip`, `.topbar`, `.footer` SANS PORTÉE. Chargé tel
+   quel il écrasait le design system de la plateforme — mesuré sur
+   le code : `.btn` apparaît 364 fois, `bg-white` 270 fois,
+   `text-slate-500` 119 fois — et il rendait impossible le retour
+   aux couleurs de l'école, puisque `body` et `a` étaient repeints
+   globalement.
+
+   Ici, TOUTE règle est préfixée par `html[data-palette="almourabi"]`.
+   Conséquences concrètes :
+     • le thème s'active et se retire en changeant UN attribut
+       (`applyBrandTheme()` pose déjà `documentElement[data-palette]`) ;
+     • l'ancienne charte bleu/doré reste intacte : c'est la palette
+       « Rahma Academy », toujours sélectionnable dans Réglages ;
+     • aucune règle ne fuit hors du thème, donc aucun écran métier
+       ne peut se retrouver à moitié repeint.
+
+   Ce qui est repris de l'original : la palette (turquoise, doré,
+   fond bleuté), les rayons généreux, les ombres douces, les
+   boutons en pastille, les champs sur fond teinté, les polices
+   Plus Jakarta Sans / Cairo. Ce qui n'est PAS repris : la mise en
+   page (grilles, tailles, gouttières), parce que celle de la
+   plateforme est déjà en place et fonctionne à 225 routes.
+
+   Le mode sombre reste géré par `html.dark` (styles.css) ; les
+   règles ci-dessous ont leur variante sombre en fin de fichier.
+   ============================================================ */
+
+/* ---------- 1. Jetons du thème ----------------------------------------
+   Alignés sur les variables MESURÉES du fichier d'origine
+   (--c-primary, --c-bg, --c-ink, --c-dark). Les noms `--brand-*`
+   sont conservés : le reste de l'application les lit déjà. */
+html[data-palette="almourabi"] {
+  --c-primary: #0c987b;
+  --c-primary-600: #0a8168;
+  --c-primary-100: #e3f6f1;
+  --c-ink: #143333;
+  --c-muted: #5d7777;
+  --c-bg: #f3f7fa;
+  --c-surface: #ffffff;
+  --c-line: #e0e9ee;
+  --c-dark: #324e51;
+  --c-deep: #12353a;
+  --c-yellow: #f9c623;
+  --c-yellow-100: #fff6d6;
+  --c-yellow-line: #f3dd8a;
+  --c-danger: #ef5350;
+
+  /* Rayons, ombres et courbe d'accélération de l'original. */
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+  --sh-card: 0 6px 24px rgba(20, 51, 51, .06);
+  --sh-lift: 0 12px 30px rgba(20, 51, 51, .12);
+  --sh-btn: 0 8px 18px rgba(12, 152, 123, .28);
+  --al-ease: cubic-bezier(.2, .8, .2, 1);
+
+  --font-latin: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-arabic: 'Cairo', 'Noto Kufi Arabic', 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+
+  /* Le design system lit --rz-* : on les recale pour que les
+     composants qui n'ont pas de règle dédiée héritent du thème. */
+  --rz-royal: #0c987b;
+  --rz-navy: #12353a;
+  --rz-gold: #f9c623;
+  --rz-bg: #f3f7fa;
+  --rz-muted: #5d7777;
+  --rz-radius: 1rem;
+  --rz-shadow: 0 6px 24px rgba(20, 51, 51, .06);
+}
+
+/* ---------- 2. Base ---------------------------------------------------
+   Le fond reprend les deux halos de l'original (turquoise en haut à
+   droite, doré en bas à gauche). Ils sont discrets : sur un écran de
+   saisie de notes, un fond chargé fatigue. */
+html[data-palette="almourabi"] body,
+html[data-palette="almourabi"] body.app-shell {
+  background-color: var(--c-bg) !important;
+  background-image:
+    radial-gradient(900px 500px at 85% -5%, rgba(12, 152, 123, .10), transparent 60%),
+    radial-gradient(800px 500px at 0% 105%, rgba(249, 198, 35, .08), transparent 60%);
+  background-attachment: fixed;
+  color: var(--c-ink);
+  font-family: var(--font-latin);
+}
+
+html[data-palette="almourabi"] h1,
+html[data-palette="almourabi"] h2,
+html[data-palette="almourabi"] h3 {
+  color: var(--c-ink);
+  letter-spacing: -.01em;
+}
+
+/* Soulignés et liens : teinte turquoise, jamais le bleu hérité. */
+html[data-palette="almourabi"] a:not(.btn):not(.sidebar-link):not(.icon-btn) {
+  color: var(--c-primary);
+}
+
+/* Focus : anneau turquoise, plus lisible que le bleu sur ce fond. */
+html[data-palette="almourabi"] :focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--c-primary) 45%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---------- 3. Boutons ------------------------------------------------
+   L'original utilise des pastilles. On garde la hauteur et les
+   espacements du design system (cibles tactiles ≥ 40 px) et on ne
+   change que la forme et les couleurs : aucun libellé ne se retrouve
+   tronqué par un rayon différent. */
+html[data-palette="almourabi"] .btn {
+  border-radius: var(--r-pill);
+  font-weight: 800;
+  transition: transform .2s var(--al-ease), box-shadow .2s, background .2s;
+}
+html[data-palette="almourabi"] .btn:hover { transform: translateY(-1px); }
+html[data-palette="almourabi"] .btn:active { transform: translateY(0) scale(.98); }
+html[data-palette="almourabi"] .btn:disabled { opacity: .55; transform: none; box-shadow: none; }
+
+html[data-palette="almourabi"] .btn-primary {
+  background: var(--c-primary);
+  color: #fff;
+  box-shadow: var(--sh-btn);
+}
+html[data-palette="almourabi"] .btn-primary:hover { background: var(--c-primary-600); }
+
+html[data-palette="almourabi"] .btn-secondary {
+  background: var(--c-surface);
+  color: var(--c-primary);
+  border: 1px solid var(--c-line);
+}
+html[data-palette="almourabi"] .btn-secondary:hover { background: var(--c-primary-100); border-color: var(--c-primary); }
+
+html[data-palette="almourabi"] .btn-ghost { color: var(--c-muted); }
+html[data-palette="almourabi"] .btn-ghost:hover { background: var(--c-primary-100); color: var(--c-primary); }
+
+html[data-palette="almourabi"] .btn-gold {
+  background: var(--c-yellow);
+  color: #3d2f00;
+}
+html[data-palette="almourabi"] .btn-gold:hover { background: #f0b800; }
+
+html[data-palette="almourabi"] .btn-danger { background: var(--c-danger); color: #fff; }
+
+html[data-palette="almourabi"] .icon-btn { border-radius: 50%; color: var(--c-muted); }
+html[data-palette="almourabi"] .icon-btn:hover { background: var(--c-primary-100); color: var(--c-primary); }
+
+/* ---------- 4. Surfaces -----------------------------------------------
+   Cartes à grand rayon, ombre très douce, filet clair. L'ombre reste
+   plus discrète que celle de l'original : la plateforme affiche des
+   listes de 30 lignes, un empilement d'ombres fortes les rendrait
+   illisibles. */
+html[data-palette="almourabi"] .card,
+html[data-palette="almourabi"] .stat-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-card);
+}
+html[data-palette="almourabi"] .stat-card { padding: 1.1rem 1.25rem; }
+html[data-palette="almourabi"] .stat-card .stat-icon {
+  border-radius: var(--r-md);
+  background: var(--c-primary-100);
+  color: var(--c-primary);
+}
+
+/* ---------- 5. Formulaires --------------------------------------------
+   Champs sur fond teinté (et non blanc) : sur une page de notes, la
+   grille de saisie se lit alors comme une grille, pas comme un champ
+   unique. Le focus turquoise reste visible sur ce fond. */
+html[data-palette="almourabi"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-palette="almourabi"] select,
+html[data-palette="almourabi"] textarea {
+  background: var(--c-bg);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-sm);
+  color: var(--c-ink);
+}
+html[data-palette="almourabi"] input::placeholder,
+html[data-palette="almourabi"] textarea::placeholder { color: #8aa0a0; }
+html[data-palette="almourabi"] input:focus,
+html[data-palette="almourabi"] select:focus,
+html[data-palette="almourabi"] textarea:focus {
+  border-color: var(--c-primary) !important;
+  box-shadow: 0 0 0 4px rgba(12, 152, 123, .12) !important;
+  outline: none;
+}
+html[data-palette="almourabi"] input:disabled,
+html[data-palette="almourabi"] select:disabled { background: #e9eef1; color: #9aabab; }
+
+html[data-palette="almourabi"] input[type="checkbox"],
+html[data-palette="almourabi"] input[type="radio"] { accent-color: var(--c-primary); }
+
+/* ---------- 6. Étiquettes, pastilles, tableaux ------------------------- */
+html[data-palette="almourabi"] .badge {
+  border-radius: var(--r-pill);
+  font-weight: 800;
+}
+html[data-palette="almourabi"] .badge-blue { background: var(--c-primary-100); color: var(--c-primary); }
+html[data-palette="almourabi"] .badge-yellow { background: var(--c-yellow-100); color: #8a6200; }
+html[data-palette="almourabi"] .badge-green { background: #d9f5ea; color: #0a6b57; }
+
+html[data-palette="almourabi"] table.data-table th {
+  background: #eef3f6;
+  color: var(--c-muted);
+  font-weight: 800;
+}
+html[data-palette="almourabi"] table.data-table td { border-top: 1px solid var(--c-line); }
+html[data-palette="almourabi"] table.data-table tr:hover td { background: #f7fbfd; }
+
+/* ---------- 7. Navigation --------------------------------------------
+   La barre du haut passe du blanc pur à la surface du thème, et le
+   menu latéral garde son dégradé sombre (il est piloté par
+   --brand-dark, que la palette recale sur le bleu-vert profond). */
+html[data-palette="almourabi"] .topbar {
+  background: color-mix(in srgb, var(--c-surface) 88%, transparent) !important;
+  border-bottom: 1px solid var(--c-line);
+}
+html[data-palette="almourabi"] .sidebar-link { border-radius: var(--r-sm); }
+html[data-palette="almourabi"] .sidebar-link:hover { background: rgba(255, 255, 255, .14); }
+html[data-palette="almourabi"] .sidebar-link.active {
+  background: rgba(12, 152, 123, .30);
+  border-left-color: var(--c-yellow) !important;
+}
+html[data-palette="almourabi"] [dir="rtl"] .sidebar-link.active {
+  border-right-color: var(--c-yellow) !important;
+}
+
+/* ---------- 8. Reprise des utilitaires Tailwind -----------------------
+   L'application est écrite en classes utilitaires (bg-white, text-slate-…).
+   Sans cette section, les cartes resteraient blanches et les textes
+   gris-bleu au milieu d'un thème turquoise : le contraste de style se
+   verrait à chaque écran. `!important` est nécessaire parce que Tailwind
+   (CDN) injecte sa feuille APRÈS celle-ci — c'est exactement la
+   technique déjà employée par `html.dark` dans styles.css.
+
+   On ne remappe QUE les neutres. Les couleurs porteuses de sens
+   (blue = information, red = erreur, green = succès, amber = alerte)
+   sont laissées telles quelles : les repeindre uniformément en
+   turquoise ferait perdre la distinction « absence » / « retard ». */
+html[data-palette="almourabi"] .bg-white,
+html[data-palette="almourabi"] .bg-white\/90,
+html[data-palette="almourabi"] .bg-white\/80 {
+  background: var(--c-surface) !important;
+}
+html[data-palette="almourabi"] .bg-gray-50,
+html[data-palette="almourabi"] .bg-slate-50,
+html[data-palette="almourabi"] .bg-gray-100 { background: var(--c-bg) !important; }
+html[data-palette="almourabi"] .bg-slate-100,
+html[data-palette="almourabi"] .bg-gray-200 { background: #eef3f6 !important; }
+
+html[data-palette="almourabi"] .text-slate-900,
+html[data-palette="almourabi"] .text-slate-800,
+html[data-palette="almourabi"] .text-gray-900,
+html[data-palette="almourabi"] .text-gray-800 { color: var(--c-ink) !important; }
+html[data-palette="almourabi"] .text-slate-700,
+html[data-palette="almourabi"] .text-slate-600,
+html[data-palette="almourabi"] .text-gray-700,
+html[data-palette="almourabi"] .text-gray-600 { color: #3f5b5b !important; }
+html[data-palette="almourabi"] .text-slate-500,
+html[data-palette="almourabi"] .text-gray-500,
+html[data-palette="almourabi"] .text-slate-400 { color: var(--c-muted) !important; }
+
+html[data-palette="almourabi"] .border-slate-200,
+html[data-palette="almourabi"] .border-slate-100,
+html[data-palette="almourabi"] .border-gray-200,
+html[data-palette="almourabi"] .border-gray-100,
+html[data-palette="almourabi"] .divide-y > * + * { border-color: var(--c-line) !important; }
+
+html[data-palette="almourabi"] .shadow,
+html[data-palette="almourabi"] .shadow-md,
+html[data-palette="almourabi"] .shadow-lg,
+html[data-palette="almourabi"] .shadow-xl {
+  box-shadow: var(--sh-card) !important;
+}
+
+/* ---------- 9. Mode sombre --------------------------------------------
+   `html.dark` reste piloté par le bouton ☀️/🌙 existant. On décline
+   seulement les jetons du thème : le sombre garde la teinte turquoise
+   au lieu du bleu nuit, sinon le thème disparaît la nuit. */
+html.dark[data-palette="almourabi"] {
+  --c-ink: #e6f2f0;
+  --c-muted: #8fb0ad;
+  --c-bg: #0f1a1c;
+  --c-surface: #16262a;
+  --c-line: #25393c;
+  --c-primary-100: #12362f;
+  --c-yellow-100: #34301a;
+  --sh-card: 0 6px 24px rgba(0, 0, 0, .3);
+  --rz-bg: #0f1a1c;
+}
+html.dark[data-palette="almourabi"] body,
+html.dark[data-palette="almourabi"] body.app-shell {
+  background-color: #0f1a1c !important;
+}
+html.dark[data-palette="almourabi"] .bg-white,
+html.dark[data-palette="almourabi"] .bg-gray-50,
+html.dark[data-palette="almourabi"] .bg-slate-50,
+html.dark[data-palette="almourabi"] .bg-gray-100,
+html.dark[data-palette="almourabi"] .card,
+html.dark[data-palette="almourabi"] .stat-card { background: var(--c-surface) !important; }
+html.dark[data-palette="almourabi"] .text-slate-900,
+html.dark[data-palette="almourabi"] .text-slate-800,
+html.dark[data-palette="almourabi"] .text-gray-900,
+html.dark[data-palette="almourabi"] .text-gray-800 { color: #e6f2f0 !important; }
+html.dark[data-palette="almourabi"] table.data-table th { background: #101c1f; color: #8fb0ad; }
+html.dark[data-palette="almourabi"] table.data-table tr:hover td { background: #101c1f; }
+html.dark[data-palette="almourabi"] .btn-secondary { background: transparent; color: #cfe3df; border-color: #25393c; }
+html.dark[data-palette="almourabi"] input:not([type="checkbox"]):not([type="radio"]),
+html.dark[data-palette="almourabi"] select,
+html.dark[data-palette="almourabi"] textarea { background: #0f1f22; border-color: #25393c; color: #e6f2f0; }
+
+/* ---------- 10. Accessibilité ---------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-palette="almourabi"] *,
+  html[data-palette="almourabi"] *::before,
+  html[data-palette="almourabi"] *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+  html[data-palette="almourabi"] .btn:hover { transform: none; }
+}
