@@ -578,7 +578,26 @@ function navLabel(route, fallback) {
   }
   return fallback;
 }
+// F89 : libellé COURT d'un onglet de la barre du bas. Sans lui, le code découpait
+// au premier espace (« Cours & Documents » → « Cours »), d'où deux onglets « Cours »
+// au primaire (« Mes cours » et « Mes exercices »).
+function tabLabel(route, fallback) {
+  if (typeof window.SP !== 'undefined' && window.SP.tabLabel) {
+    const t = window.SP.tabLabel(route);
+    if (t) return t;
+  }
+  return String(fallback || '').split(' ')[0];
+}
 function groupOfRoute(r) { return activeNavGroups().find(g => g.routes.includes(r))?.key || 'home'; }
+// F89 : le fil d'Ariane répétait le groupe quand la page porte le même nom
+// (« Mon espace / Mon espace »). On n'affiche le groupe que s'il apporte une
+// information : c'est-à-dire quand il diffère du libellé de la page.
+function crumbsHtml(g, r) {
+  const here = navLabel(App.route, r?.label || '');
+  const group = g?.label || '';
+  if (!group || group === here) return '';
+  return `<li class="hidden sm:inline">${esc(group)}</li><li class="hidden sm:inline text-slate-300">/</li>`;
+}
 function toggleNavCollapse() { UI.collapsed = !UI.collapsed; localStorage.setItem('ui_nav_collapsed', UI.collapsed ? '1' : '0'); render(); }
 // Tiroir mobile : ouverture / fermeture sans re-rendu de la page (instantané)
 function openDrawer() { const d = document.getElementById('mobile-drawer'); if (!d) return; d.classList.remove('hidden'); requestAnimationFrame(() => d.classList.add('drawer-open')); UI.menuOpen = true; document.body.style.overflow = 'hidden'; }
@@ -608,7 +627,7 @@ function topbarHtml(routes) {
   return `<header class="topbar sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200 px-3 md:px-6 h-14 flex items-center gap-3" id="topbar">
     <button onclick="toggleNavCollapse()" class="hidden md:inline-flex icon-btn" aria-label="Réduire le menu" title="Réduire / étendre le menu"><i class="fas fa-bars"></i></button>
     <button type="button" onclick="openDrawer()" class="md:hidden icon-btn" aria-label="Ouvrir le menu" aria-controls="mobile-drawer"><i class="fas fa-bars"></i></button>
-    <nav class="min-w-0 flex-1" aria-label="Fil d'Ariane"><ol class="flex items-center gap-1.5 text-xs text-slate-500 truncate"><li class="hidden sm:inline">${esc(g?.label || 'Accueil')}</li><li class="hidden sm:inline text-slate-300">/</li><li class="text-sm font-bold text-slate-800 truncate"><i class="fas ${r.icon || 'fa-circle'} mr-1.5 text-blue-600"></i>${esc(navLabel(App.route, r.label || ''))}</li></ol></nav>
+    <nav class="min-w-0 flex-1" aria-label="Fil d'Ariane"><ol class="flex items-center gap-1.5 text-xs text-slate-500 truncate">${crumbsHtml(g, r)}<li class="text-sm font-bold text-slate-800 truncate"><i class="fas ${r.icon || 'fa-circle'} mr-1.5 text-blue-600"></i>${esc(navLabel(App.route, r.label || ''))}</li></ol></nav>
     <button onclick="openGlobalSearch()" class="hidden sm:flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm hover:bg-white hover:border-blue-300 w-44 lg:w-64" aria-label="Recherche globale"><i class="fas fa-magnifying-glass text-xs"></i><span class="flex-1 text-left truncate">Rechercher…</span><kbd class="hidden lg:inline text-[10px] border rounded px-1 bg-white">Ctrl K</kbd></button>
     <button onclick="openGlobalSearch()" class="sm:hidden icon-btn" aria-label="Rechercher"><i class="fas fa-magnifying-glass"></i></button>
     ${qa ? `<button onclick="(window.__quickAdd||(()=>navigate('${App.route}')))()" class="btn btn-primary hidden md:inline-flex" ${qaFn ? '' : 'disabled title="Indisponible sur cette page"'}><i class="fas fa-plus"></i><span class="hidden lg:inline">${esc(qa[0])}</span></button>` : ''}
@@ -631,7 +650,7 @@ function topbarHtml(routes) {
 function mobileTabsHtml(routes) {
   const tabs = activeMobileTabs().filter(r => routes[r]).slice(0, 5);
   return `<nav id="mobile-tabs" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-${tabs.length} pb-[env(safe-area-inset-bottom)]" id="mobile-tabs" aria-label="Navigation principale">
-    ${tabs.map(r => `<a href="#" onclick="navigate('${r}');return false;" class="flex flex-col items-center justify-center h-14 text-[10px] font-semibold ${App.route === r ? 'text-blue-700' : 'text-slate-500'}" aria-label="${esc(routes[r].label)}"><span class="relative text-lg mb-0.5">${navIcon(r, routes[r].icon)}${r === 'notifications' ? '<span id="notif-badge-t" class="notif-badge hidden">0</span>' : ''}</span>${esc(routes[r].label.split(' ')[0])}</a>`).join('')}
+    ${tabs.map(r => `<a href="#" onclick="navigate('${r}');return false;" class="flex flex-col items-center justify-center h-14 text-[10px] font-semibold ${App.route === r ? 'text-blue-700' : 'text-slate-500'}" aria-label="${esc(navLabel(r, routes[r].label))}"><span class="relative text-lg mb-0.5">${navIcon(r, routes[r].icon)}${r === 'notifications' ? '<span id="notif-badge-t" class="notif-badge hidden">0</span>' : ''}</span>${esc(tabLabel(r, routes[r].label))}</a>`).join('')}
   </nav>`;
 }
 

@@ -230,6 +230,69 @@ describe('F89 — étanchéité de la feuille de style', () => {
   })
 })
 
+describe('F89 — libellés COURTS de la barre du bas', () => {
+  // Défaut trouvé au rendu réel : app.js découpait au premier espace
+  // (« Cours & Documents » → « Cours »), si bien qu'au primaire « Mes cours » et
+  // « Mes exercices » affichaient TOUS LES DEUX « Cours ». Deux onglets identiques :
+  // l'enfant ne peut pas savoir lequel ouvrir.
+  it('chaque onglet mobile a un libellé court non vide', () => {
+    for (const cycle of ['primaire', 'base', 'secondaire']) {
+      const level = cycle === 'primaire' ? '1AP' : cycle === 'base' ? '7AB' : '4AS'
+      const SP: any = loadPortal({ SCHEME: TUNISIE, App: { user: { role: 'student', student_level: level } } })
+      for (const route of SP.CYCLE_DEFS[cycle].mobileTabs) {
+        const label = SP.tabLabel(route)
+        expect(label, `${cycle} / ${route}`).toBeTruthy()
+        expect(String(label).trim(), `${cycle} / ${route}`).not.toBe('')
+      }
+    }
+  })
+
+  it('les libellés courts sont distincts à l\'intérieur d\'un même cycle', () => {
+    // C'est exactement la régression observée : deux onglets portaient le même texte.
+    for (const cycle of ['primaire', 'base', 'secondaire']) {
+      const level = cycle === 'primaire' ? '1AP' : cycle === 'base' ? '7AB' : '4AS'
+      const SP: any = loadPortal({ SCHEME: TUNISIE, App: { user: { role: 'student', student_level: level } } })
+      const labels = SP.CYCLE_DEFS[cycle].mobileTabs.map((r: string) => SP.tabLabel(r))
+      expect(new Set(labels).size, `${cycle} : ${labels.join(' | ')}`).toBe(labels.length)
+    }
+  })
+
+  it('un onglet très court reste lisible (pas de troncature par découpage)', () => {
+    // Aucun libellé court ne doit contenir d'espace : la barre du bas n'a pas la place.
+    for (const cycle of ['primaire', 'base', 'secondaire']) {
+      const level = cycle === 'primaire' ? '1AP' : cycle === 'base' ? '7AB' : '4AS'
+      const SP: any = loadPortal({ SCHEME: TUNISIE, App: { user: { role: 'student', student_level: level } } })
+      for (const route of SP.CYCLE_DEFS[cycle].mobileTabs) {
+        expect(SP.tabLabel(route)).not.toMatch(/\s/)
+      }
+    }
+  })
+
+  it('hors portail, aucun libellé court n\'est imposé (repli inchangé)', () => {
+    const SP: any = loadPortal({
+      SCHEME: { ...TUNISIE, preset: 'maroc' },
+      App: { user: { role: 'student', student_level: '1AP' } }
+    })
+    expect(SP.tabLabel('courses')).toBe('')
+    expect(SP.tabLabel('dashboard')).toBe('')
+  })
+})
+
+describe('F89 — le fil d\'Ariane n\'est pas redondant', () => {
+  // Défaut trouvé au rendu réel : l'accueil affichait « Mon espace / Mon espace »,
+  // car le libellé du groupe et celui de la page étaient identiques.
+  const src = read('public/static/app.js')
+
+  it('le groupe n\'est affiché que s\'il diffère du libellé de la page', () => {
+    expect(src).toMatch(/function crumbsHtml\(g, r\)/)
+    expect(src).toMatch(/if \(!group \|\| group === here\) return ''/)
+  })
+
+  it('le fil d\'Ariane passe bien par crumbsHtml', () => {
+    expect(src).toMatch(/\$\{crumbsHtml\(g, r\)\}/)
+  })
+})
+
 describe('F89 — surface d\'injection', () => {
   it('aucun gestionnaire inline dans le module', () => {
     const src = read('public/static/student-portal.js')

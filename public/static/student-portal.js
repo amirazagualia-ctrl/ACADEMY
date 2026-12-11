@@ -69,7 +69,11 @@
         { route: 'timetable', label: 'Mon emploi du temps', icon: 'emploi', color: 'green' },
         { route: 'grades', label: 'Mes réussites', icon: 'etoile', color: 'amber' }
       ],
-      mobileTabs: ['dashboard', 'courses', 'interactive', 'timetable', 'badges']
+      mobileTabs: ['dashboard', 'courses', 'interactive', 'timetable', 'badges'],
+      // Libellés COURTS de la barre du bas. Sans eux, app.js tronquait au premier mot
+      // (« Cours & Documents » → « Cours ») : au primaire, « Mes cours » et
+      // « Mes exercices » affichaient tous les deux « Cours ».
+      tabLabels: { dashboard: 'Espace', courses: 'Cours', interactive: 'Exercices', timetable: 'Emploi', badges: 'Réussites' }
     },
 
     base: {
@@ -96,7 +100,8 @@
           labels: { fees: 'Paiements', attendance: 'Présences', students: 'Ma fiche', account: 'Compte' } }
       ],
       heroTiles: [],
-      mobileTabs: ['dashboard', 'homeworks', 'courses', 'grades', 'notifications']
+      mobileTabs: ['dashboard', 'homeworks', 'courses', 'grades', 'notifications'],
+      tabLabels: { dashboard: 'Accueil', homeworks: 'Devoirs', courses: 'Cours', grades: 'Notes', notifications: 'Alertes' }
     },
 
     secondaire: {
@@ -123,7 +128,8 @@
           labels: { fees: 'Frais', attendance: 'Présences', students: 'Ma fiche', account: 'Mon compte' } }
       ],
       heroTiles: [],
-      mobileTabs: ['dashboard', 'homeworks', 'grades', 'courses', 'notifications']
+      mobileTabs: ['dashboard', 'homeworks', 'grades', 'courses', 'notifications'],
+      tabLabels: { dashboard: 'Accueil', homeworks: 'Devoirs', grades: 'Notes', courses: 'Cours', notifications: 'Alertes' }
     }
   };
 
@@ -170,6 +176,13 @@
     return out;
   }
 
+  // Libellé court d'un onglet de la barre du bas, ou '' si ce cycle n'en définit pas.
+  function tabLabel(route) {
+    var cfg = config();
+    if (!cfg || !cfg.tabLabels) return '';
+    return cfg.tabLabels[route] || '';
+  }
+
   /* ---------------- 4. Les gros boutons illustrés ---------------- */
   // Échappement local : ce module est chargé AVANT app.js, donc `esc()` n'existe pas
   // encore au moment de sa définition. Un prénom ou un libellé de niveau contenant
@@ -204,7 +217,8 @@
     }).join('');
     return '<section class="sp-hero" aria-label="Mon espace">' +
       '<div class="sp-hero-head">' +
-      '<p class="sp-hero-hi">Bonjour ' + esc(prenom) + ' 👋</p>' +
+      '<p class="sp-hero-hi">Bonjour ' + esc(prenom) +
+        ' <i class="fas fa-hand" aria-hidden="true"></i></p>' +
       (niveau ? '<p class="sp-hero-niveau">' + esc(niveau) + '</p>' : '') +
       '</div>' +
       '<div class="sp-hero-grid">' + tiles + '</div>' +
@@ -250,6 +264,7 @@
       density: density,
       groups: groups,
       mobileTabs: mobileTabs,
+      tabLabel: tabLabel,
       hero: hero,
       levelFilter: levelFilter,
       applyBody: applyBody
