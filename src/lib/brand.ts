@@ -94,11 +94,19 @@ export async function getBrand(env: Bindings, force = false): Promise<Brand> {
   let saved: any = {}
   try { saved = await getSettings(env, 'school') } catch {}
   const value = brandDeepMerge(JSON.parse(JSON.stringify(BRAND_DEFAULTS)), saved) as Brand
-  // F87 — « Couleurs de l'établissement » doit rester possible.
-  // brandDeepMerge ignore les chaînes vides ; sans cette ligne, un établissement
-  // qui a explicitement choisi ses trois couleurs libres (color_palette:'')
-  // retomberait sur le thème par défaut et verrait sa charte écrasée.
-  if (Object.prototype.hasOwnProperty.call(saved, 'color_palette') && saved.color_palette === '') value.color_palette = ''
+  // F87 — Almourabi est le thème PAR DÉFAUT. Une chaîne vide enregistrée ne
+  // signifie pas forcément « couleurs libres » : la quasi-totalité des
+  // établissements ont simplement laissé le formulaire tel quel, et le champ
+  // color_palette est alors sauvegardé vide. Les confondre reviendrait à
+  // n'appliquer le thème à personne.
+  // On respecte donc le vide UNIQUEMENT si les trois couleurs ont réellement
+  // été personnalisées. Comparaison avec les teintes historiques (bleu/doré) :
+  // un établissement qui a choisi ses propres couleurs n'est jamais repeint,
+  // un établissement resté aux valeurs par défaut reçoit le nouveau thème.
+  if (Object.prototype.hasOwnProperty.call(saved, 'color_palette') && saved.color_palette === '') {
+    const custom = value.color_primary !== '#1d4ed8' || value.color_accent !== '#f59e0b' || value.color_dark !== '#000612'
+    value.color_palette = custom ? '' : 'almourabi'
+  }
   if (!saved.short_name && saved.name) value.short_name = saved.name
   ;(value as any).scheme = schemeFor(value)
   TC._brandCache = { at: Date.now(), value }
