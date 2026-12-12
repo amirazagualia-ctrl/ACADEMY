@@ -1,0 +1,9 @@
+[33m2030e29[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m F89a : deux defauts vus seulement au rendu reel (barre mobile, fil d'Ariane)
+[33m8327556[m F89 : portail eleve adaptatif — menu, vocabulaire et densite par cycle
+[33mebbfe9e[m F88 : pack d'icônes « bonbon 3D » dans le menu (perimetre menu uniquement)
+[33m4443db3[m docs(F87) : README entree 71 — theme Almourabi par defaut, portage scope, correctif palette vide
+[33mdc1ec5d[m F87 : correctif palette par defaut — un color_palette vide n'est honore que si les 3 couleurs ont ete personnalisees, sinon 'almourabi'
+[33m9b9cbf8[m genspark auto-backup
+[33m7f59680[m F86 : version 9:16 native (/reel), emplacement MP4 tourne, export 2K, voix off par scene
+[33mfabdc8f[m F85 : page publicitaire autonome avec video de demonstration (/pub)
+[33m8df7a13[m[33m ([m[1;31morigin/codespace-super-duper-umbrella-x566vp44rp5r2v9qr[m[33m)[m F84 : badges d'effort symboliques (migration 0025, lib pure, 4 routes, ecran eleve, 35 tests)
